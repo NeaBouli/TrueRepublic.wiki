@@ -5,7 +5,7 @@
 This section will cover the CosmWasm smart contracts in TrueRepublic.
 
 **Planned Content:**
-- CosmWasm contract architecture (cosmwasm-std 2.x)
+- CosmWasm contract architecture (cosmwasm-std 3.x)
 - Governance contract (`contracts/src/governance.rs`) -- proposals, voting, key pairs
 - Treasury contract (`contracts/src/treasury.rs`) -- deposits, withdrawals, balance tracking
 - Contract deployment and instantiation
