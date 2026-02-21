@@ -33,7 +33,7 @@ Detailed feature completion matrix for TrueRepublic v0.1.0-alpha.
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| PNYX token (22M max supply) | Done | |
+| PNYX token (21M max supply) | Done | |
 | PayToPut fee | Done | eq.3 |
 | VoteToEarn rewards | Done | eq.2 |
 | Domain treasury interest (25% APY) | Done | eq.4 with decay |
