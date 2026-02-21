@@ -67,7 +67,7 @@ word19 word20 word21 word22 word23 word24
 **Done! You're ready to participate.**
 
 **Next Steps:**
-- [User Manuals](User-Manuals) -- Learn how to use features
+- [User Manuals](users-User-Manuals) -- Learn how to use features
 - [Governance Tutorial](/docs/user-manual/governance-tutorial.md) -- Join domains and vote
 - [DEX Guide](/docs/user-manual/dex-trading-guide.md) -- Trade tokens
 

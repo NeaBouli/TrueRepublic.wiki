@@ -453,6 +453,6 @@ fi
 
 ## Next Steps
 
-- [Troubleshooting](Troubleshooting) -- Common issues
-- [Validator Guide](Validator-Guide) -- Validator operations
-- [Node Setup](Node-Setup) -- Advanced configuration
+- [Troubleshooting](operations-Troubleshooting) -- Common issues
+- [Validator Guide](operations-Validator-Guide) -- Validator operations
+- [Node Setup](operations-Node-Setup) -- Advanced configuration

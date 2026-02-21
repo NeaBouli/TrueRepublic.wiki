@@ -374,6 +374,6 @@ Master Key (Keplr wallet)
 
 ## Next Steps
 
-- [Code Structure](Code-Structure) -- File organization and conventions
-- [Module Deep-Dive](Module-Deep-Dive) -- Detailed message and handler documentation
-- [Development Setup](Development-Setup) -- Set up your development environment
+- [Code Structure](develop-Code-Structure) -- File organization and conventions
+- [Module Deep-Dive](develop-Module-Deep-Dive) -- Detailed message and handler documentation
+- [Development Setup](develop-Development-Setup) -- Set up your development environment

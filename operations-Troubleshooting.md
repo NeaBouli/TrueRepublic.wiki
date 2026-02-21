@@ -347,6 +347,6 @@ docker system prune -a
 
 ## Next Steps
 
-- [Node Setup](Node-Setup) -- Setup guide
-- [Validator Guide](Validator-Guide) -- Validator operations
-- [Monitoring](Monitoring) -- Set up monitoring
+- [Node Setup](operations-Node-Setup) -- Setup guide
+- [Validator Guide](operations-Validator-Guide) -- Validator operations
+- [Monitoring](operations-Monitoring) -- Set up monitoring

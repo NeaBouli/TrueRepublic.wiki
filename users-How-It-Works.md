@@ -472,6 +472,6 @@ Approval requires:
 
 ## Next Steps
 
-- [User Manuals](User-Manuals) -- Practical guides
-- [Frontend Guide](Frontend-Guide) -- Using the UI
-- [FAQ](FAQ) -- Common questions
+- [User Manuals](users-User-Manuals) -- Practical guides
+- [Frontend Guide](users-Frontend-Guide) -- Using the UI
+- [FAQ](users-FAQ) -- Common questions

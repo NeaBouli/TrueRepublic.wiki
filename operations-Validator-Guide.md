@@ -602,6 +602,6 @@ sudo journalctl -u truerepublicd -f
 
 ## Next Steps
 
-- [Monitoring](Monitoring) -- Set up comprehensive monitoring
-- [Node Setup](Node-Setup) -- Advanced node configuration
-- [Troubleshooting](Troubleshooting) -- Common validator issues
+- [Monitoring](operations-Monitoring) -- Set up comprehensive monitoring
+- [Node Setup](operations-Node-Setup) -- Advanced node configuration
+- [Troubleshooting](operations-Troubleshooting) -- Common validator issues

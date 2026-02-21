@@ -658,7 +658,7 @@ gpg --encrypt --recipient your@email.com backup/
 
 ## Next Steps
 
-- [Audit Reports](Audit-Reports) -- Security audit findings
-- [Test Coverage](Test-Coverage) -- Testing documentation
-- [Known Issues](Known-Issues) -- Current vulnerabilities
-- [Best Practices](Best-Practices) -- Security recommendations
+- [Audit Reports](security-Audit-Reports) -- Security audit findings
+- [Test Coverage](security-Test-Coverage) -- Testing documentation
+- [Known Issues](security-Known-Issues) -- Current vulnerabilities
+- [Best Practices](security-Best-Practices) -- Security recommendations

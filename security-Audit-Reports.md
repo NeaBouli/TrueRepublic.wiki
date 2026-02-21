@@ -242,6 +242,6 @@ None found.
 
 ## Next Steps
 
-- [Test Coverage](Test-Coverage) -- Testing documentation
-- [Known Issues](Known-Issues) -- Current vulnerabilities
-- [Best Practices](Best-Practices) -- Security guidelines
+- [Test Coverage](security-Test-Coverage) -- Testing documentation
+- [Known Issues](security-Known-Issues) -- Current vulnerabilities
+- [Best Practices](security-Best-Practices) -- Security guidelines

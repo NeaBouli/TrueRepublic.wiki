@@ -27,7 +27,7 @@ Single Server
 
 ### Deployment
 
-See [Node Setup Guide](Node-Setup) for detailed instructions.
+See [Node Setup Guide](operations-Node-Setup) for detailed instructions.
 
 Quick start:
 
@@ -494,6 +494,6 @@ Cost: ~EUR40/month (best value!)
 
 ## Next Steps
 
-- [Node Setup](Node-Setup) -- Detailed setup guide
-- [Monitoring](Monitoring) -- Set up monitoring
-- [Validator Guide](Validator-Guide) -- Become a validator
+- [Node Setup](operations-Node-Setup) -- Detailed setup guide
+- [Monitoring](operations-Monitoring) -- Set up monitoring
+- [Validator Guide](operations-Validator-Guide) -- Become a validator

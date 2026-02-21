@@ -573,6 +573,6 @@ HSM / KMS
 
 ## Next Steps
 
-- [Security Architecture](Security-Architecture) -- Security design
-- [Known Issues](Known-Issues) -- Current vulnerabilities
-- [Audit Reports](Audit-Reports) -- Security audits
+- [Security Architecture](security-Security-Architecture) -- Security design
+- [Known Issues](security-Known-Issues) -- Current vulnerabilities
+- [Audit Reports](security-Audit-Reports) -- Security audits

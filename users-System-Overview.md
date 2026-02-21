@@ -146,7 +146,7 @@ Stones affect ranking in lists.
 
 **Distribution:**
 - Node rewards: 10% APY
-- Domain interest: 2.5% APY
+- Domain treasury interest: 25% APY (apydom = 0.25, per whitepaper)
 - VoteToEarn: Active participation rewards
 
 **Deflationary:**
@@ -290,13 +290,13 @@ Domain C Key (unlinkable)
 
 **Next Steps:**
 
-1. **Users:** [Installation Wizards](Installation-Wizards)
+1. **Users:** [Installation Wizards](users-Installation-Wizards)
 2. **Operators:** [Node Setup](operations-Node-Setup)
 3. **Developers:** [Development Setup](develop-Development-Setup)
 
 ## Further Reading
 
-- [How It Works](How-It-Works) -- Detailed mechanics
-- [User Manuals](User-Manuals) -- Complete guides
-- [Frontend Guide](Frontend-Guide) -- Web/mobile wallets
-- [FAQ](FAQ) -- Common questions
+- [How It Works](users-How-It-Works) -- Detailed mechanics
+- [User Manuals](users-User-Manuals) -- Complete guides
+- [Frontend Guide](users-Frontend-Guide) -- Web/mobile wallets
+- [FAQ](users-FAQ) -- Common questions

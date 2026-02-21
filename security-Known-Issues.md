@@ -340,6 +340,6 @@ Email: security@truerepublic.network
 
 ## Next Steps
 
-- [Best Practices](Best-Practices) -- Security recommendations
-- [Audit Reports](Audit-Reports) -- Security audits
-- [Test Coverage](Test-Coverage) -- Testing status
+- [Best Practices](security-Best-Practices) -- Security recommendations
+- [Audit Reports](security-Audit-Reports) -- Security audits
+- [Test Coverage](security-Test-Coverage) -- Testing status

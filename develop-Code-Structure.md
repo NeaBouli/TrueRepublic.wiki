@@ -324,6 +324,6 @@ import { fetchDomains, submitProposal } from "../services/api";
 
 ## Next Steps
 
-- [Module Deep-Dive](Module-Deep-Dive) -- Detailed message and handler documentation
-- [Development Setup](Development-Setup) -- Set up your environment
-- [Contributing Guide](Contributing-Guide) -- How to contribute
+- [Module Deep-Dive](develop-Module-Deep-Dive) -- Detailed message and handler documentation
+- [Development Setup](develop-Development-Setup) -- Set up your environment
+- [Contributing Guide](develop-Contributing-Guide) -- How to contribute

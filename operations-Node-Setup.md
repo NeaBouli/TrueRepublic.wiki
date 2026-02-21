@@ -721,6 +721,6 @@ sudo systemctl start truerepublicd
 
 ## Next Steps
 
-- [Validator Guide](Validator-Guide) -- Become a validator
-- [Monitoring](Monitoring) -- Set up monitoring
-- [Troubleshooting](Troubleshooting) -- Common issues
+- [Validator Guide](operations-Validator-Guide) -- Become a validator
+- [Monitoring](operations-Monitoring) -- Set up monitoring
+- [Troubleshooting](operations-Troubleshooting) -- Common issues

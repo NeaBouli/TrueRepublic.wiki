@@ -611,6 +611,6 @@ truerepublicd tx wasm instantiate $CODE_ID '{}' \
 
 ## Next Steps
 
-- [API Reference](API-Reference) -- Complete endpoint documentation
-- [Development Setup](Development-Setup) -- Set up your environment
-- [Frontend Architecture](Frontend-Architecture) -- React architecture details
+- [API Reference](develop-API-Reference) -- Complete endpoint documentation
+- [Development Setup](develop-Development-Setup) -- Set up your environment
+- [Frontend Architecture](develop-Frontend-Architecture) -- React architecture details

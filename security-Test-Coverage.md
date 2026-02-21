@@ -303,6 +303,6 @@ jobs:
 
 ## Next Steps
 
-- [Known Issues](Known-Issues) -- Current bugs
-- [Audit Reports](Audit-Reports) -- Security audits
-- [Best Practices](Best-Practices) -- Development guidelines
+- [Known Issues](security-Known-Issues) -- Current bugs
+- [Audit Reports](security-Audit-Reports) -- Security audits
+- [Best Practices](security-Best-Practices) -- Development guidelines
