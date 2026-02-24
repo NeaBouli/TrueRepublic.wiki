@@ -1,8 +1,8 @@
 # Current Status
 
-**Version:** v0.1.0-alpha
+**Version:** v0.1.8-alpha
 **Phase:** Pre-production (Testnet Ready)
-**Last Updated:** 2025-03-18
+**Last Updated:** 2026-02-24
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Module | Messages | Tests | Status |
 |--------|----------|-------|--------|
-| x/truedemocracy | 13 tx, 4 query | 116 | Implemented |
+| x/truedemocracy | 13 tx, 4 query | 131 | Implemented (incl. person election voting) |
 | x/dex | 4 tx, 2 query | 24 | Implemented (PNYX/ATOM only) |
 | treasury/keeper | 5 equations | 31 | Implemented |
 | CosmWasm contracts | governance + treasury | -- | Implemented |
@@ -43,7 +43,7 @@ The DEX module implements a constant-product AMM (`x * y = k`) with:
 | CI/CD (GitHub Actions) | 5 workflows active |
 | Docker support | Dockerfile available |
 | Security scanning | cargo audit + govulncheck in CI |
-| Documentation (Wiki) | In progress |
+| Documentation (Wiki) | 30 pages (29 complete, 1 stub) |
 
 ## Dependencies
 
