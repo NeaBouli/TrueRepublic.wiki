@@ -1,6 +1,6 @@
 # Known Bugs
 
-**Version:** v0.1.8
+**Version:** v0.2.0
 **Last Updated:** 2026-02-24
 
 ---
@@ -25,26 +25,7 @@
 
 ## Medium Bugs (P2)
 
-### B-1: Election voting not wired to CLI/messages
-
-**Component:** x/truedemocracy
-
-**Description:**
-`CastElectionVote()` and `TallyElection()` are implemented as keeper functions with full test coverage (15 tests), but no `MsgCastElectionVote` message type or CLI command exists yet. The election logic cannot be invoked via transactions on-chain.
-
-**Impact:**
-- Person election voting (WP §3.7) works at keeper level but is not accessible via CLI or frontend
-- Admin elections still use stone-based ranking (unchanged)
-
-**Workaround:** Admin election via stones ranking continues to work as before.
-
-**Planned Fix:**
-- Add `MsgCastElectionVote` + `MsgTallyElection` message types
-- Add CLI commands (`tx truedemocracy cast-election-vote`, `query truedemocracy tally-election`)
-- Wire to msg_server.go handlers
-- Target: v0.2.0
-
-**Status:** Planned
+**None currently identified.** B-1 (election voting CLI wiring) was resolved in v0.2.0.
 
 ---
 
@@ -79,7 +60,7 @@ No `.eslintrc`, `.prettierrc`, or `golangci-lint.yml` exist. Go uses `go vet` in
 **Planned Fix:**
 - Add `golangci-lint.yml` with standard linters
 - Add `.eslintrc` + `.prettierrc` for web/mobile wallets
-- Target: v0.2.0
+- Target: v0.3.0
 
 **Status:** Planned
 
@@ -122,7 +103,7 @@ The Makefile has a `proto-gen` stub target but no `.proto` schema files or gener
 
 **Planned Fix:**
 - Migrate to Vite (drops CRA + polyfill workaround)
-- Target: v0.2.0
+- Target: v0.3.0
 
 **Status:** Planned
 
@@ -137,8 +118,11 @@ The Makefile has a `proto-gen` stub target but no `.proto` schema files or gener
 | R-3 | "Tendermint" in INSTALL.md | Medium | Renamed to CometBFT | v0.1.4 |
 | R-4 | "Tendermint" in DEPLOYMENT.md | Medium | Renamed to CometBFT | v0.1.4 |
 | R-5 | "PNYX/USDC" in wiki | Medium | Corrected to PNYX/ATOM | v0.1.4 |
-| R-6 | index.html showed 261 tests | Low | Updated to 197 | v0.1.8 |
-| R-7 | index.html showed v0.1.1 | Low | Updated to v0.1.8 | v0.1.8 |
+| R-6 | index.html showed 261 tests | Low | Updated to 197, then 225 | v0.1.8 / v0.2.0 |
+| R-7 | index.html showed v0.1.1 | Low | Updated to v0.1.8, then v0.2.0 | v0.1.8 / v0.2.0 |
+| R-8 | Election voting not wired to CLI (B-1) | Medium | MsgCastElectionVote + CLI added | v0.2.0 |
+| R-9 | Rating not wired to CLI | Medium | MsgRateProposal + CLI added | v0.2.0 |
+| R-10 | Domain interest not paid in EndBlock | Medium | DistributeDomainInterest in EndBlock | v0.2.0 |
 
 ---
 
