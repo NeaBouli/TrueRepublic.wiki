@@ -57,15 +57,61 @@ Development roadmap for TrueRepublic.
 - Vite migration for web-wallet
 - Proto files for gRPC reflection
 
-## v1.0 -- Mainnet Launch
+## v0.4.0 -- Optional Indexer Stack
 
-**Target:** Q1 2027
+**Target:** Q2 2026
+**Status:** Planned
+**Full Spec:** `docs/V0.4.0_OPTIONAL_INDEXER_STACK.md` (pending)
 
-- Professional security audit (smart contracts + Go modules)
-- Proxy party functionality
-- Network scalability tests (175+ validator nodes)
-- Production deployment with monitoring and alerting
+**CRITICAL:** Entire stack is OPTIONAL. Zero consensus impact. Fail-safe architecture.
+
+**Phase 1 -- Snapshot Indexer (P0):**
+- Separate `truerepublic-indexer` service (Go)
+- Postgres schema: Domains, Memberships, Proposals, Votes
+- Event consumption via RPC/gRPC
+- Idempotent upserts, restart-safe
+- Docker Compose integration (INDEXER_ENABLED=false default)
+- Prometheus metrics (+15-20 tests)
+
+**Phase 2 -- Full-History Mode (P1, Optional):**
+- History tables: Events, Changes, Timeline
+- Rebuild/Backfill CLI (--start-height, --end-height)
+- Deterministic replay (+10-15 tests)
+
+**Phase 3 -- Read-Only API (P0):**
+- Separate `truerepublic-api` service (Go/REST)
+- OpenAPI spec
+- Endpoints: /v1/domains, /v1/proposals, /v1/votes
+- Rate limiting + CORS, read-only DB user (+8-10 tests)
+
+**Phase 4 -- Minimal Explorer (P1):**
+- `truerepublic-explorer` (Next.js)
+- Dashboard: KPIs, Recent Proposals, Indexer Lag
+- Domain/Proposal browser (read-only, NO wallet) (+5 tests)
+
+**Phase 5 -- Wallet Actions (P2, Security Review Required):**
+- NOT before external security review + 10-point threat model
+- Keplr/Leap integration, TX signing, anti-phishing UX (+20 tests)
+
+**Security:** 10-point threat model required. DB/API failure → chain unaffected. Read-only by default.
+
+## v0.5.0 -- DEX Expansion
+
+**Target:** Q3 2026
+**Status:** Planned
+
+- BTC/ETH/LUSD pools via IBC
+- Cross-chain swaps
+- Liquidity analytics dashboard
+
+## v1.0.0 -- Production Release
+
+**Target:** Q4 2026
+
+- External security audit (full scope)
+- Mainnet launch preparation
 - Genesis ceremony and validator onboarding
+- Production deployment with monitoring and alerting
 
 ---
 
