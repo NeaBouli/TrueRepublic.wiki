@@ -6,10 +6,10 @@ Testing documentation and coverage statistics for TrueRepublic.
 
 | Module | Tests | Lines of Test Code | Coverage |
 |--------|-------|-------------------|----------|
-| x/truedemocracy | 116 | ~1,800 | 45.5% |
-| x/dex | 24 | ~400 | 26.2% |
+| x/truedemocracy | 367 | ~7,000 | ~60% |
+| x/dex | 39 | ~600 | ~30% |
 | treasury/keeper | 31 | ~500 | 97.0% |
-| **Total Backend** | **182** | **~2,705** | **52.1%** |
+| **Total Backend** | **437** | **~8,100** | **~55%** |
 
 **Goal:** 80% coverage across all codebases
 
@@ -25,7 +25,7 @@ make test
 go test ./... -cover
 
 # Run with race detector
-go test ./... -race -cover
+go test ./... -race -cover -count=1 -timeout=300s
 
 # Specific module
 go test ./x/truedemocracy/... -v
@@ -36,22 +36,37 @@ go test ./x/truedemocracy/... -run TestCreateDomain -v
 
 ## Test Breakdown by Module
 
-### x/truedemocracy (116 tests)
+### x/truedemocracy (367 tests)
 
 | Test File | Tests | What It Covers |
 |-----------|-------|---------------|
 | stones_test.go | 20 | Stone placement, VoteToEarn, list sorting |
 | lifecycle_test.go | 22 | Green/yellow/red zones, auto-delete, fast-delete |
 | governance_test.go | 27 | Admin election, member exclusion, inactivity cleanup |
-| anonymity_test.go | 15 | Permission register, domain key pairs, purge |
+| anonymity_test.go | 16 | Permission register, domain key pairs, purge, onboarding |
 | validator_test.go | 26 | PoD registration, staking, transfer limits |
 | slashing_test.go | 6 | Double-sign (5%), downtime (1%), jailing |
+| scoring_test.go | 15 | Systemic Consensing score computation (WP S3.2) |
+| election_test.go | 15 | Person election voting modes |
+| crypto_test.go | 5 | Dual-key derivation, signature verification |
+| big_purge_test.go | 9 | Big Purge execution, scheduling (WP S4) |
+| onboarding_test.go | 7 | Two-step onboarding flow |
+| merkle_test.go | 16 | MiMC hash, Merkle tree, proofs |
+| zkp_test.go | 9 | Groth16 circuit, setup, prove, verify |
+| zkp_voting_test.go | 28 | MsgRateWithProof, E2E flow, root history |
+| zkp_identity_test.go | 17 | Identity commitments, nullifier store |
+| query_zkp_test.go | 8 | ZKP query endpoints |
+| genesis_test.go | 8 | ExportGenesis, VK round-trip |
+| wasm_bindings_test.go | 15 | CosmWasm custom queries + message encoding |
+| treasury_bridge_test.go | 8 | Domain-Bank bridge: deposit, withdraw, round-trip |
+| domain_interest_test.go | 5 | Domain interest payout (eq.4) |
+| msg_server_test.go | ~85 | gRPC message handler validation |
 
-### x/dex (24 tests)
+### x/dex (39 tests)
 
 | Test File | Tests | What It Covers |
 |-----------|-------|---------------|
-| keeper_test.go | 24 | Pool creation, swaps, liquidity, fees, burn |
+| keeper_test.go | 39 | Pool creation, swaps, liquidity, fees, burn |
 
 ### treasury/keeper (31 tests)
 
@@ -61,63 +76,34 @@ go test ./x/truedemocracy/... -run TestCreateDomain -v
 
 ---
 
-## Coverage by File
+## Test Growth Over Versions
 
-### x/truedemocracy
+| Version | Tests | Delta | Key Features Tested |
+|---------|-------|-------|---------------------|
+| v0.1.7 | 182 | -- | Core governance, PoD, DEX, tokenomics |
+| v0.1.8 | 197 | +15 | Person election voting modes |
+| v0.2.0 | 225 | +28 | Scoring, MsgRateProposal, domain interest |
+| v0.3.0 W1-4 | 377 | +152 | ZKP anonymity layer (Groth16, Merkle, nullifiers) |
+| v0.3.0 W5 | 404 | +27 | CosmWasm integration, custom bindings |
+| v0.3.0 W6 | 437 | +33 | Domain-Bank bridge, treasury bridge tests |
 
-```
-keeper.go         78%  - Domain CRUD, proposals, ratings
-stones.go         72%  - VoteToEarn, stone voting, list sorting
-lifecycle.go      68%  - Green/yellow/red zones, auto-delete
-governance.go     65%  - Admin election, exclusion, cleanup
-anonymity.go      61%  - Permission register, domain keys
-validator.go      23%  - PoD registration, staking, transfer limits
-slashing.go       18%  - Double-sign, downtime, jailing
-msgs.go           85%  - Message validation
-msg_server.go     42%  - gRPC message handlers
-querier.go        91%  - ABCI query routes
-query_server.go   88%  - gRPC query handlers
-types.go          95%  - Data structures
-module.go         35%  - Module wiring, EndBlock
-```
+---
 
-### x/dex
+## CI/CD Pipelines
 
-```
-keeper.go         45%  - CreatePool, Swap, Add/RemoveLiquidity
-msgs.go           82%  - Message validation
-msg_server.go     38%  - gRPC message handlers
-querier.go        82%  - ABCI query routes
-query_server.go   85%  - gRPC query handlers
-types.go          92%  - Data structures
-module.go         30%  - Module wiring
-```
-
-### treasury/keeper
-
-```
-rewards.go        97%  - All 5 equations fully tested
-```
+| Workflow | Trigger | What It Does |
+|----------|---------|-------------|
+| Go CI | push/PR (.go, go.mod) | `CGO_ENABLED=1 go build/vet/test -race -cover -timeout=300s` |
+| React CI | push/PR (web-wallet/) | `npm install + build + test` |
+| Rust CI | push/PR (contracts/) | `cargo fmt + clippy + build + test` |
+| React Native CI | push/PR (mobile-wallet/) | `npm ci + jest` |
+| Security Scan | weekly + push/PR (main) | `govulncheck + cargo audit + npm audit` |
 
 ---
 
 ## Frontend Tests
 
 ### Component Tests (React Testing Library)
-
-```javascript
-test('DomainList displays domains', () => {
-  const domains = [
-    { name: 'tech', members: 42 },
-    { name: 'climate', members: 18 }
-  ];
-
-  render(<DomainList domains={domains} />);
-
-  expect(screen.getByText('tech')).toBeInTheDocument();
-  expect(screen.getByText('42 members')).toBeInTheDocument();
-});
-```
 
 ```bash
 cd web-wallet
@@ -129,81 +115,12 @@ npm test -- --coverage
 
 ### Smart Contract Tests (Rust)
 
-```rust
-#[test]
-fn test_submit_proposal() {
-    let mut deps = mock_dependencies();
-    let info = mock_info("creator", &[]);
-    instantiate(deps.as_mut(), mock_env(), info.clone(), msg).unwrap();
-
-    let msg = ExecuteMsg::SubmitProposal {
-        issue: "Test".to_string(),
-        suggestion: "Solution".to_string(),
-    };
-
-    let res = execute(deps.as_mut(), mock_env(), info, msg).unwrap();
-    assert_eq!(res.attributes[0].value, "proposal_created");
-}
-```
-
 ```bash
 cd contracts
 cargo test
 ```
 
 ---
-
-## CI/CD Pipelines
-
-| Workflow | Trigger | What It Does |
-|----------|---------|-------------|
-| Go CI | push, PR | `make test` + coverage report |
-| React CI | push, PR | `npm test -- --coverage` |
-| Rust CI | push, PR | `cargo test` |
-| React Native CI | push, PR | Mobile build check |
-
----
-
-## Test Improvements Needed
-
-### High Priority
-
-| File | Current | Target | Action Items |
-|------|---------|--------|-------------|
-| x/dex/keeper.go | 45% | 80% | Edge cases, AMM precision, slippage |
-| x/truedemocracy/validator.go | 23% | 80% | PoD validation, stake provenance |
-| x/truedemocracy/slashing.go | 18% | 80% | Slashing conditions, unjail flow |
-| x/dex/msg_server.go | 38% | 80% | Handler error paths |
-
-### Medium Priority
-
-| File | Current | Target | Action Items |
-|------|---------|--------|-------------|
-| x/truedemocracy/msg_server.go | 42% | 70% | Handler edge cases |
-| x/truedemocracy/module.go | 35% | 70% | EndBlock processing |
-| x/dex/module.go | 30% | 70% | Module wiring |
-
----
-
-## Manual Testing Checklist
-
-### Before Each Release
-
-**Backend:**
-- [ ] All unit tests pass (`make test`)
-- [ ] No race conditions (`go test -race ./...`)
-- [ ] Coverage threshold met (>50%)
-- [ ] Linting passes (`go vet ./...`)
-
-**Frontend:**
-- [ ] Component tests pass (`npm test`)
-- [ ] Manual smoke test (create domain, submit proposal, vote)
-- [ ] Mobile responsive check
-
-**Smart Contracts:**
-- [ ] All Rust tests pass (`cargo test`)
-- [ ] Clippy warnings resolved
-- [ ] Contract builds cleanly
 
 **Related:**
 - [Known Bugs](status-Known-Bugs) -- Current issues

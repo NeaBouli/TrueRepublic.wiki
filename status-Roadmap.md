@@ -32,30 +32,59 @@ Development roadmap for TrueRepublic.
 ## v0.3 -- Advanced Security & Platform Expansion
 
 **Target:** Q3 2026
-**Status:** Planned
+**Status:** In Progress (~50% complete, Week 6/12)
 **Full Spec:** `docs/V0.3.0_ROADMAP.md`
 
-**P0 -- Zero-Knowledge Proofs (WP S4):**
-- Replace ed25519 domain key signatures with ZK-SNARK proofs
-- Membership proof without revealing which key is used
-- On-chain verifier (Groth16 or PLONK)
-- Client-side proof generation
+### Weeks 1-4: ZKP Anonymity Layer (P0) -- COMPLETE
 
-**P1 -- CosmWasm Integration:**
-- Wire x/wasm module into app.go
-- Contract-to-keeper bindings for governance state
-- Treasury interaction from smart contracts
+**Commit:** 2b0cd35 | **Tests:** 225 -> 377 (+152)
 
-**P1 -- Multi-Asset DEX via IBC:**
+- Groth16 ZK-SNARK membership circuit (BN254/MiMC)
+- MiMC Merkle tree (depth 20) for set membership proofs
+- Identity commitment registration + nullifier store (double-vote prevention)
+- Dual-key crypto (global + domain keys, WP S4)
+- Two-step onboarding flow (member request + admin approval)
+- Big Purge mechanism (periodic permission register cleanup, WP S4)
+- MsgRateWithProof: on-chain anonymous voting with ZKP
+- Merkle root history window (size 10) for proof stability
+- 3 ZKP query endpoints + ExportGenesis with VK persistence
+- 123 new tests across 9 test files
+
+### Week 5: CosmWasm Integration (P1) -- COMPLETE
+
+**Commit:** a45160f | **Tests:** 377 -> 404 (+27)
+
+- x/auth + x/bank foundation wired into app.go
+- wasmd v0.53.0 integration with WasmKeeper + 8 stub keepers
+- 7 custom queries (Domain, Members, Issues, Suggestions, Purge, Nullifier, Treasury)
+- 5 custom messages (Stone on Issue/Suggestion, Election Vote, Deposit, Withdraw)
+- CustomQueryHandler + CustomMessageEncoder for CosmWasm contracts
+- 15 test functions (27 subtests)
+
+### Week 6: Domain-Bank Bridge -- COMPLETE
+
+**Commit:** b930441 | **Tests:** 404 -> 437 (+33)
+
+- treasury_bridge.go: DepositToDomain + WithdrawFromDomain keeper methods
+- BankKeeper interface + module account registration in maccPerms
+- MsgDepositToDomain / MsgWithdrawFromDomain with gRPC handlers
+- CosmWasm bindings extended (DomainTreasury query, deposit/withdraw messages)
+- CLI commands: deposit-to-domain, withdraw-from-domain
+- Deposit flow: user wallet (x/bank) -> module account -> Domain.Treasury increment
+- Withdraw flow: Domain.Treasury decrement -> module account -> recipient (admin-only, with rollback)
+- 11 new test functions (25 subtests): bridge tests + wasm binding tests
+
+### Weeks 7-9: IBC + Multi-Asset DEX (P1) -- PLANNED
+
 - BTC, ETH, LUSD pools via IBC bridges (Axelar/Gravity)
 - IBC channel setup (Cosmos Hub, Osmosis, Juno)
 - Cross-chain token transfers
 
-**P2 -- UI Integration + Developer Tooling:**
-- Update web/mobile frontends for v0.2.0 features
-- Linting configs (golangci-lint, eslint, prettier)
-- Vite migration for web-wallet
-- Proto files for gRPC reflection
+### Weeks 10-12: UI Integration + Developer Tooling (P2) -- PLANNED
+
+- Update web/mobile frontends for v0.3.0 features
+- Smart contract examples
+- Developer documentation
 
 ## v0.4.0 -- Optional Indexer Stack
 

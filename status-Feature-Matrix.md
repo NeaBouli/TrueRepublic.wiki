@@ -1,6 +1,6 @@
 # Feature Matrix
 
-Detailed feature completion matrix for TrueRepublic v0.1.0-alpha.
+Detailed feature completion matrix for TrueRepublic v0.3.0-dev (Week 6/12).
 
 ---
 
@@ -53,14 +53,34 @@ Detailed feature completion matrix for TrueRepublic v0.1.0-alpha.
 | ETH pool | Planned | v0.3, requires IBC |
 | LUSD pool | Planned | v0.3, requires IBC |
 
-## Anonymity
+## Anonymity & ZKP
 
 | Feature | Status | Notes |
 |---------|--------|-------|
 | Domain key pairs (Ed25519) | Done | Unlinkable to master key |
 | Permission register | Done | Join + purge |
-| Anonymous ratings | Done | Via domain public key |
-| Zero-Knowledge Proofs | Planned | v0.2 |
+| Anonymous ratings (ed25519) | Done | Via domain public key |
+| Zero-Knowledge Proofs (Groth16) | Done | v0.3.0 Week 1-4 |
+| MiMC Merkle tree (depth 20) | Done | BN254 set membership |
+| Identity commitments | Done | Merkle tree leaves |
+| Nullifier store | Done | Double-vote prevention |
+| MsgRateWithProof (ZKP voting) | Done | On-chain anonymous voting |
+| Big Purge mechanism | Done | Periodic key rotation (WP S4) |
+| Two-step onboarding | Done | Member request + admin approval |
+
+## CosmWasm & Smart Contracts
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| x/wasm module wired | Done | wasmd v0.53.0, v0.3.0 Week 5 |
+| x/auth + x/bank foundation | Done | Module accounts, transfers |
+| Custom query handler (7 queries) | Done | Domain, Members, Issues, Suggestions, Purge, Nullifier, Treasury |
+| Custom message encoder (5 msgs) | Done | Stones, Election Vote, Deposit, Withdraw |
+| Domain-Bank Bridge | Done | v0.3.0 Week 6 |
+| DepositToDomain | Done | User wallet -> Domain.Treasury |
+| WithdrawFromDomain | Done | Domain.Treasury -> recipient (admin-only) |
+| governance.rs contract | Done | Placeholder |
+| treasury.rs contract | Done | Placeholder |
 
 ## Frontend
 
@@ -83,7 +103,7 @@ Detailed feature completion matrix for TrueRepublic v0.1.0-alpha.
 | Mobile Wallet CI | Done | Build + lint |
 | Security Scan workflow | Done | govulncheck + cargo audit |
 | Docker support | Done | |
-| Wiki documentation | In Progress | |
+| Wiki documentation | Done | 30 pages |
 
 ---
 
