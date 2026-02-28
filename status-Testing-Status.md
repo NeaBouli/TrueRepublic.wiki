@@ -9,7 +9,8 @@ Testing documentation and coverage statistics for TrueRepublic.
 | x/truedemocracy | 367 | ~7,000 | ~60% |
 | x/dex | 39 | ~600 | ~30% |
 | treasury/keeper | 31 | ~500 | 97.0% |
-| **Total Backend** | **437** | **~8,100** | **~55%** |
+| root (IBC) | 15 | ~400 | IBC stubs + integration |
+| **Total Backend** | **452** | **~8,500** | **~55%** |
 
 **Goal:** 80% coverage across all codebases
 
@@ -62,6 +63,12 @@ go test ./x/truedemocracy/... -run TestCreateDomain -v
 | domain_interest_test.go | 5 | Domain interest payout (eq.4) |
 | msg_server_test.go | ~85 | gRPC message handler validation |
 
+### root / IBC (15 tests)
+
+| Test File | Tests | What It Covers |
+|-----------|-------|---------------|
+| ibc_test.go | 15 | IBC stubs (staking, upgrade), module config, denom trace, escrow, genesis, params, store keys |
+
 ### x/dex (39 tests)
 
 | Test File | Tests | What It Covers |
@@ -86,6 +93,7 @@ go test ./x/truedemocracy/... -run TestCreateDomain -v
 | v0.3.0 W1-4 | 377 | +152 | ZKP anonymity layer (Groth16, Merkle, nullifiers) |
 | v0.3.0 W5 | 404 | +27 | CosmWasm integration, custom bindings |
 | v0.3.0 W6 | 437 | +33 | Domain-Bank bridge, treasury bridge tests |
+| v0.3.0 W7 | 452 | +15 | IBC Transfer module, relayer integration |
 
 ---
 

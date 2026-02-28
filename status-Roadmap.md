@@ -32,7 +32,7 @@ Development roadmap for TrueRepublic.
 ## v0.3 -- Advanced Security & Platform Expansion
 
 **Target:** Q3 2026
-**Status:** In Progress (~50% complete, Week 6/12)
+**Status:** In Progress (~58% complete, Week 7/12)
 **Full Spec:** `docs/V0.3.0_ROADMAP.md`
 
 ### Weeks 1-4: ZKP Anonymity Layer (P0) -- COMPLETE
@@ -74,11 +74,32 @@ Development roadmap for TrueRepublic.
 - Withdraw flow: Domain.Treasury decrement -> module account -> recipient (admin-only, with rollback)
 - 11 new test functions (25 subtests): bridge tests + wasm binding tests
 
-### Weeks 7-9: IBC + Multi-Asset DEX (P1) -- PLANNED
+### Week 7: IBC Integration (P1) -- COMPLETE
+
+**Commits:** 19f774a, 1f3935e | **Tests:** 437 -> 452 (+15)
+
+**Milestone 7.1 -- IBC Transfer Module:**
+- IBC Core (ibc-go v8.4.0) + ICS-20 Transfer module
+- ParamsKeeper, CapabilityKeeper, IBCKeeper, TransferKeeper wired in app.go
+- IBCStakingKeeper stub (3-week unbonding) + IBCUpgradeKeeper stub (no-op)
+- IBC Router with transfer route
+- BeginBlocker for IBC client updates
+- Refactored InitChainer to use module manager with default genesis filling
+- Wasm keeper updated with real IBC keepers (replaces 5 stubs)
+- 9 new tests (IBC stubs, module config, macc perms)
+
+**Milestone 7.2 -- Relayer Configuration & Testing:**
+- `docs/IBC_RELAYER_SETUP.md` (complete Hermes relayer guide, ~300 lines)
+- Genesis configuration with default filling for IBC modules
+- Transfer port binding at InitGenesis
+- 6 integration tests (denom trace, escrow, genesis, params, keys, port)
+- README.md updated with IBC section
+
+### Weeks 8-9: Multi-Asset DEX (P1) -- PLANNED
 
 - BTC, ETH, LUSD pools via IBC bridges (Axelar/Gravity)
-- IBC channel setup (Cosmos Hub, Osmosis, Juno)
-- Cross-chain token transfers
+- Denom routing for IBC tokens
+- Cross-chain swaps
 
 ### Weeks 10-12: UI Integration + Developer Tooling (P2) -- PLANNED
 
