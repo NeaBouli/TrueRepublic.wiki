@@ -32,7 +32,7 @@ Development roadmap for TrueRepublic.
 ## v0.3 -- Advanced Security & Platform Expansion
 
 **Target:** Q3 2026
-**Status:** In Progress (~67% complete, Week 8/12)
+**Status:** In Progress (~96% complete, Week 11/12)
 **Full Spec:** `docs/V0.3.0_ROADMAP.md`
 
 ### Weeks 1-4: ZKP Anonymity Layer (P0) -- COMPLETE
@@ -123,17 +123,51 @@ Development roadmap for TrueRepublic.
 - Cosmos SDK v0.50.13 -> v0.50.14, wasmd v0.53.0 -> v0.53.3, xz v0.5.11 -> v0.5.15
 - Test timeout 300s -> 600s in go-ci.yml
 
-### Week 9: DEX Expansion (P1) -- PLANNED
+### Week 9: Cross-Chain Liquidity (P1) -- COMPLETE
 
-- Cross-chain swaps via IBC
-- Liquidity analytics
-- Price oracle integration
+**Commits:** 1f0fdda, fe1da0d | **Tests:** 481 -> 519 (+38)
 
-### Weeks 10-12: UI Integration + Developer Tooling (P2) -- PLANNED
+- Multi-hop swap routing across multiple pools
+- Pool analytics: volume tracking, fee collection stats, liquidity depth
+- Slippage protection and route estimation
+- SpotPrice queries with reverse routing
+- LP position tracking and value calculation
+- 38 new tests
 
-- Update web/mobile frontends for v0.3.0 features
-- Smart contract examples
-- Developer documentation
+### Week 10: UI Components (P2) -- COMPLETE
+
+**Commit:** fac91f6 | **Tests:** 519 -> 551 (+32)
+
+**ZKP Components (3):**
+- ZKPVotingPanel: Rating slider, proof generation, anonymous voting
+- MembershipStatus: Merkle tree info, commitment counts
+- NullifierStatus: Nullifier checker (voted/available)
+
+**DEX Analytics (5):**
+- PoolStats, SpotPriceDisplay, LiquidityDepthChart, LPPositionInfo, SwapEstimate
+
+**Backend:** Legacy querier extensions (+8 routes)
+- 14 Go querier tests + 18 frontend component tests
+
+### Week 11: Developer Tooling (P2) -- COMPLETE
+
+**Commit:** 815e897 | **Tests:** 551 -> 577 (+26 Rust)
+
+**Cargo Workspace (7 crates):**
+- packages/bindings/ -- TrueRepublic custom query/msg types (7 queries, 5 messages)
+- packages/testing-utils/ -- Mock querier, AMM pool, test fixtures (4 tests)
+- examples/governance-dao/ -- DAO voting with TrueDemocracy integration (5 tests)
+- examples/dex-bot/ -- Automated trading and limit orders (6 tests)
+- examples/zkp-aggregator/ -- Anonymous vote aggregation (5 tests)
+- examples/token-vesting/ -- Time-locked vesting schedules (6 tests)
+
+CI updated: cargo clippy/build/test --workspace
+
+### Week 12: Documentation & Deployment -- PLANNED
+
+- Comprehensive documentation updates
+- Deployment guides
+- Final v0.3.0 release preparation
 
 ## v0.4.0 -- Optional Indexer Stack
 

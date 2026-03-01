@@ -4,13 +4,12 @@ Testing documentation and coverage statistics for TrueRepublic.
 
 ## Overall Statistics
 
-| Module | Tests | Lines of Test Code | Coverage |
-|--------|-------|-------------------|----------|
-| x/truedemocracy | 367 | ~7,000 | ~60% |
-| x/dex | 54 | ~900 | ~45% |
-| treasury/keeper | 31 | ~500 | 97.0% |
-| root (IBC) | 15 | ~400 | IBC stubs + integration |
-| **Total Backend** | **481** | **~9,000** | **~58%** |
+| Language | Tests | Category |
+|----------|-------|----------|
+| Go | 533 | Backend (blockchain, modules) |
+| Rust | 26 | Smart contracts |
+| Frontend | 18 | React components |
+| **Total** | **577** | **100% passing** |
 
 **Goal:** 80% coverage across all codebases
 
@@ -19,25 +18,28 @@ Testing documentation and coverage statistics for TrueRepublic.
 ## Running Tests
 
 ```bash
-# Run all tests
+# Run all Go tests
 make test
 
 # Run with coverage
-go test ./... -cover
+go test ./... -cover -timeout=600s
 
 # Run with race detector
-go test ./... -race -cover -count=1 -timeout=300s
+go test ./... -race -cover -count=1 -timeout=600s
 
 # Specific module
 go test ./x/truedemocracy/... -v
 
-# Specific test
-go test ./x/truedemocracy/... -run TestCreateDomain -v
+# Rust contract tests
+cd contracts && cargo test --workspace
+
+# Frontend tests
+cd web-wallet && npm test
 ```
 
-## Test Breakdown by Module
+## Go Tests (533)
 
-### x/truedemocracy (367 tests)
+### x/truedemocracy (419 tests)
 
 | Test File | Tests | What It Covers |
 |-----------|-------|---------------|
@@ -61,6 +63,7 @@ go test ./x/truedemocracy/... -run TestCreateDomain -v
 | wasm_bindings_test.go | 15 | CosmWasm custom queries + message encoding |
 | treasury_bridge_test.go | 8 | Domain-Bank bridge: deposit, withdraw, round-trip |
 | domain_interest_test.go | 5 | Domain interest payout (eq.4) |
+| querier_test.go | 6 | Legacy querier: ZKP state, nullifier, purge schedule |
 | msg_server_test.go | ~85 | gRPC message handler validation |
 
 ### root / IBC (15 tests)
@@ -69,13 +72,15 @@ go test ./x/truedemocracy/... -run TestCreateDomain -v
 |-----------|-------|---------------|
 | ibc_test.go | 15 | IBC stubs (staking, upgrade), module config, denom trace, escrow, genesis, params, store keys |
 
-### x/dex (54 tests)
+### x/dex (68 tests)
 
 | Test File | Tests | What It Covers |
 |-----------|-------|---------------|
 | keeper_test.go | 24 | Pool creation, swaps, liquidity, fees, burn |
 | asset_registry_test.go | 14 | RegisterAsset, deregister, validation, genesis, IBC pools |
 | multi_asset_test.go | 10 | Trading validation, symbol resolution, multi-pool, query enrichment |
+| analytics_test.go | 12 | Volume tracking, fee stats, liquidity depth, LP positions |
+| querier_test.go | 8 | Legacy querier: pool stats, spot price, depth, LP, estimate |
 
 ### treasury/keeper (31 tests)
 
@@ -83,20 +88,42 @@ go test ./x/truedemocracy/... -run TestCreateDomain -v
 |-----------|-------|---------------|
 | rewards_test.go | 31 | Equations 1-5, domain interest, staking rewards, decay |
 
----
+## Rust Tests (26)
+
+| Contract | Tests | Focus |
+|----------|-------|-------|
+| governance-dao | 5 | Instantiate, create/vote proposal, execute with custom msg, duplicate vote rejection, domain query |
+| dex-bot | 6 | Instantiate, place/cancel orders, fill orders, AMM math (3 tests) |
+| zkp-aggregator | 5 | Create round, vote aggregation, duplicate nullifier, stone messages, rating range |
+| token-vesting | 6 | Create schedule, cliff enforcement, partial/full vesting, cancel, treasury query |
+| testing-utils | 4 | MockPool AMM: equal pool, large trade, PNYX burn, unknown denom |
+
+## Frontend Tests (18)
+
+| Component | Tests | Focus |
+|-----------|-------|-------|
+| ZKPVotingPanel | 4 | Slider default, generate proof button, submit button, disconnect state |
+| MembershipStatus | 3 | Connected state, member count, disconnected state |
+| NullifierStatus | 3 | Available nullifier, used nullifier, loading state |
+| PoolStats | 3 | Volume display, fee display, reserve display |
+| SpotPriceDisplay | 2 | Price calculation, reverse price |
+| SwapEstimate | 3 | Estimate display, slippage warning, route display |
 
 ## Test Growth Over Versions
 
-| Version | Tests | Delta | Key Features Tested |
-|---------|-------|-------|---------------------|
-| v0.1.7 | 182 | -- | Core governance, PoD, DEX, tokenomics |
-| v0.1.8 | 197 | +15 | Person election voting modes |
-| v0.2.0 | 225 | +28 | Scoring, MsgRateProposal, domain interest |
-| v0.3.0 W1-4 | 377 | +152 | ZKP anonymity layer (Groth16, Merkle, nullifiers) |
-| v0.3.0 W5 | 404 | +27 | CosmWasm integration, custom bindings |
-| v0.3.0 W6 | 437 | +33 | Domain-Bank bridge, treasury bridge tests |
-| v0.3.0 W7 | 452 | +15 | IBC Transfer module, relayer integration |
-| v0.3.0 W8 | 481 | +29 | Asset registry, multi-asset DEX, trading validation |
+| Version | Go | Rust | Frontend | Total | Delta |
+|---------|-----|------|----------|-------|-------|
+| v0.1.7 | 182 | 0 | 0 | 182 | -- |
+| v0.1.8 | 197 | 0 | 0 | 197 | +15 |
+| v0.2.0 | 225 | 0 | 0 | 225 | +28 |
+| v0.3.0 W1-4 | 377 | 0 | 0 | 377 | +152 |
+| v0.3.0 W5 | 404 | 0 | 0 | 404 | +27 |
+| v0.3.0 W6 | 437 | 0 | 0 | 437 | +33 |
+| v0.3.0 W7 | 452 | 0 | 0 | 452 | +15 |
+| v0.3.0 W8 | 481 | 0 | 0 | 481 | +29 |
+| v0.3.0 W9 | 519 | 0 | 0 | 519 | +38 |
+| v0.3.0 W10 | 533 | 0 | 18 | 551 | +32 |
+| v0.3.0 W11 | 533 | 26 | 18 | 577 | +26 |
 
 ---
 
@@ -106,30 +133,9 @@ go test ./x/truedemocracy/... -run TestCreateDomain -v
 |----------|---------|-------------|
 | Go CI | push/PR (.go, go.mod) | `CGO_ENABLED=1 go build/vet/test -race -cover -timeout=600s` |
 | React CI | push/PR (web-wallet/) | `npm install + build + test` |
-| Rust CI | push/PR (contracts/) | `cargo fmt + clippy + build + test` |
+| Rust CI | push/PR (contracts/) | `cargo fmt + clippy --workspace + build --workspace + test --workspace` |
 | React Native CI | push/PR (mobile-wallet/) | `npm ci + jest` |
 | Security Scan | weekly + push/PR (main) | `govulncheck + cargo audit + npm audit` |
-
----
-
-## Frontend Tests
-
-### Component Tests (React Testing Library)
-
-```bash
-cd web-wallet
-npm test
-
-# With coverage
-npm test -- --coverage
-```
-
-### Smart Contract Tests (Rust)
-
-```bash
-cd contracts
-cargo test
-```
 
 ---
 

@@ -1,7 +1,7 @@
 # Current Status
 
-**Version:** v0.3.0-dev (Week 8/12 complete)
-**Phase:** ~67% of v0.3.0 roadmap complete
+**Version:** v0.3.0-dev (Week 11/12 complete)
+**Phase:** ~96% of v0.3.0 roadmap complete
 **Last Updated:** 2026-03-01
 
 ---
@@ -10,12 +10,13 @@
 
 | Module | Messages | Tests | Status |
 |--------|----------|-------|--------|
-| x/truedemocracy | 23 tx, 7 query | 367 | ZKP anonymity + CosmWasm + Bank Bridge |
-| x/dex | 6 tx, 5 query | 54 | Multi-asset DEX with asset registry |
+| x/truedemocracy | 23 tx, 7 query | 419 | ZKP anonymity + CosmWasm + Bank Bridge + querier |
+| x/dex | 6 tx, 5 query | 68 | Multi-asset DEX with analytics + querier |
 | treasury/keeper | 5 equations | 31 | Implemented |
 | root (IBC) | -- | 15 | IBC stubs + integration tests |
-| CosmWasm (x/wasm) | -- | 14 | Wired with custom bindings (7 queries, 5 messages) |
-| **Total** | **29 tx, 12 query** | **481** | |
+| Rust contracts | -- | 26 | 4 example contracts + testing utils |
+| Frontend | -- | 18 | 6 React component test suites |
+| **Total** | **29 tx, 12 query** | **577** | |
 
 ## v0.3.0 Progress
 
@@ -25,13 +26,24 @@
 | 5 | CosmWasm Integration | Complete | a45160f | +27 |
 | 6 | Domain-Bank Bridge | Complete | b930441 | +33 |
 | 7 | IBC Integration | Complete | 19f774a, 1f3935e | +15 |
-| 8 | Multi-Asset DEX | Complete | 63a5405, be004ff, 402420f | +29 |
-| 9 | DEX Expansion | Planned | -- | -- |
-| 10-12 | UI + Developer Tooling | Planned | -- | -- |
+| 8 | Multi-Asset DEX | Complete | 63a5405, be004ff | +29 |
+| 9 | Cross-Chain Liquidity | Complete | 1f0fdda, fe1da0d | +38 |
+| 10 | UI Components | Complete | fac91f6 | +32 |
+| 11 | Developer Tooling | Complete | 815e897 | +26 |
+| 12 | Documentation | Planned | -- | -- |
+
+## Test Breakdown
+
+| Language | Tests | Packages |
+|----------|-------|----------|
+| **Go** | 533 | Root (15) + Treasury (31) + DEX (68) + TrueDemocracy (419) |
+| **Rust** | 26 | governance-dao (5) + dex-bot (6) + zkp-aggregator (5) + token-vesting (6) + testing-utils (4) |
+| **Frontend** | 18 | ZKPVotingPanel (4) + MembershipStatus (3) + NullifierStatus (3) + PoolStats (3) + SpotPrice (2) + SwapEstimate (3) |
+| **Total** | **577** | **All passing** |
 
 ## DEX Status
 
-**Current:** Multi-asset DEX with asset registry and trading validation.
+**Current:** Multi-asset DEX with asset registry, trading validation, analytics, and multi-hop routing.
 
 The DEX module implements a constant-product AMM (`x * y = k`) with:
 - 0.3% swap fee (SwapFeeBps = 30)
@@ -40,17 +52,15 @@ The DEX module implements a constant-product AMM (`x * y = k`) with:
 - Asset registry: RegisterAsset, DeregisterAsset, UpdateAssetTradingStatus
 - Trading validation: CreatePool + Swap require registered + trading-enabled assets
 - Symbol resolution: CLI accepts symbols (BTC) or denoms (ibc/BTC)
+- Multi-hop routing and slippage protection
+- Pool analytics: volume, fees, liquidity depth
 - Default genesis includes PNYX + ATOM assets
-
-**Not yet implemented:**
-- Cross-chain swap routing
-- Liquidity analytics dashboard
 
 ## Frontend Status
 
 | Component | Framework | Status |
 |-----------|-----------|--------|
-| Web Wallet | React 18 + Tailwind + Keplr | Implemented |
+| Web Wallet | React 18 + Tailwind + Keplr | 8 ZKP + DEX components (18 tests) |
 | Mobile Wallet | React Native + Expo 51 | Implemented |
 | CLI | Cobra (truerepublicd) | 24 tx + 7 query commands |
 
