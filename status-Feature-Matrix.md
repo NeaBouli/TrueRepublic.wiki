@@ -1,6 +1,6 @@
 # Feature Matrix
 
-Detailed feature completion matrix for TrueRepublic v0.3.0-dev (Week 6/12).
+Detailed feature completion matrix for TrueRepublic v0.3.0-dev (Week 8/12).
 
 ---
 
@@ -49,9 +49,12 @@ Detailed feature completion matrix for TrueRepublic v0.3.0-dev (Week 6/12).
 | Swap (0.3% fee) | Done | |
 | PNYX burn (1% on output) | Done | Deflationary |
 | Add/Remove liquidity | Done | LP shares |
-| BTC pool | Planned | v0.3, requires IBC |
-| ETH pool | Planned | v0.3, requires IBC |
-| LUSD pool | Planned | v0.3, requires IBC |
+| Asset registry | Done | Register/deregister IBC assets, trading status |
+| Trading validation | Done | CreatePool + Swap require registered + enabled assets |
+| Symbol resolution | Done | CLI resolves BTC -> ibc/BTC via chain query |
+| BTC pool | Done | v0.3.0 Week 8, asset registry |
+| ETH pool | Done | v0.3.0 Week 8, asset registry |
+| LUSD pool | Done | v0.3.0 Week 8, asset registry |
 
 ## Anonymity & ZKP
 
@@ -72,7 +75,7 @@ Detailed feature completion matrix for TrueRepublic v0.3.0-dev (Week 6/12).
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| x/wasm module wired | Done | wasmd v0.53.0, v0.3.0 Week 5 |
+| x/wasm module wired | Done | wasmd v0.53.3, v0.3.0 Week 5 |
 | x/auth + x/bank foundation | Done | Module accounts, transfers |
 | Custom query handler (7 queries) | Done | Domain, Members, Issues, Suggestions, Purge, Nullifier, Treasury |
 | Custom message encoder (5 msgs) | Done | Stones, Election Vote, Deposit, Withdraw |

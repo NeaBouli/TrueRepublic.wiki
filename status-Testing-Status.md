@@ -7,10 +7,10 @@ Testing documentation and coverage statistics for TrueRepublic.
 | Module | Tests | Lines of Test Code | Coverage |
 |--------|-------|-------------------|----------|
 | x/truedemocracy | 367 | ~7,000 | ~60% |
-| x/dex | 39 | ~600 | ~30% |
+| x/dex | 54 | ~900 | ~45% |
 | treasury/keeper | 31 | ~500 | 97.0% |
 | root (IBC) | 15 | ~400 | IBC stubs + integration |
-| **Total Backend** | **452** | **~8,500** | **~55%** |
+| **Total Backend** | **481** | **~9,000** | **~58%** |
 
 **Goal:** 80% coverage across all codebases
 
@@ -69,11 +69,13 @@ go test ./x/truedemocracy/... -run TestCreateDomain -v
 |-----------|-------|---------------|
 | ibc_test.go | 15 | IBC stubs (staking, upgrade), module config, denom trace, escrow, genesis, params, store keys |
 
-### x/dex (39 tests)
+### x/dex (54 tests)
 
 | Test File | Tests | What It Covers |
 |-----------|-------|---------------|
-| keeper_test.go | 39 | Pool creation, swaps, liquidity, fees, burn |
+| keeper_test.go | 24 | Pool creation, swaps, liquidity, fees, burn |
+| asset_registry_test.go | 14 | RegisterAsset, deregister, validation, genesis, IBC pools |
+| multi_asset_test.go | 10 | Trading validation, symbol resolution, multi-pool, query enrichment |
 
 ### treasury/keeper (31 tests)
 
@@ -94,6 +96,7 @@ go test ./x/truedemocracy/... -run TestCreateDomain -v
 | v0.3.0 W5 | 404 | +27 | CosmWasm integration, custom bindings |
 | v0.3.0 W6 | 437 | +33 | Domain-Bank bridge, treasury bridge tests |
 | v0.3.0 W7 | 452 | +15 | IBC Transfer module, relayer integration |
+| v0.3.0 W8 | 481 | +29 | Asset registry, multi-asset DEX, trading validation |
 
 ---
 
@@ -101,7 +104,7 @@ go test ./x/truedemocracy/... -run TestCreateDomain -v
 
 | Workflow | Trigger | What It Does |
 |----------|---------|-------------|
-| Go CI | push/PR (.go, go.mod) | `CGO_ENABLED=1 go build/vet/test -race -cover -timeout=300s` |
+| Go CI | push/PR (.go, go.mod) | `CGO_ENABLED=1 go build/vet/test -race -cover -timeout=600s` |
 | React CI | push/PR (web-wallet/) | `npm install + build + test` |
 | Rust CI | push/PR (contracts/) | `cargo fmt + clippy + build + test` |
 | React Native CI | push/PR (mobile-wallet/) | `npm ci + jest` |

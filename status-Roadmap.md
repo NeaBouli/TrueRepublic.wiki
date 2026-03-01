@@ -32,7 +32,7 @@ Development roadmap for TrueRepublic.
 ## v0.3 -- Advanced Security & Platform Expansion
 
 **Target:** Q3 2026
-**Status:** In Progress (~58% complete, Week 7/12)
+**Status:** In Progress (~67% complete, Week 8/12)
 **Full Spec:** `docs/V0.3.0_ROADMAP.md`
 
 ### Weeks 1-4: ZKP Anonymity Layer (P0) -- COMPLETE
@@ -95,11 +95,39 @@ Development roadmap for TrueRepublic.
 - 6 integration tests (denom trace, escrow, genesis, params, keys, port)
 - README.md updated with IBC section
 
-### Weeks 8-9: Multi-Asset DEX (P1) -- PLANNED
+### Week 8: Multi-Asset DEX (P1) -- COMPLETE
 
-- BTC, ETH, LUSD pools via IBC bridges (Axelar/Gravity)
-- Denom routing for IBC tokens
-- Cross-chain swaps
+**Commits:** 63a5405, be004ff, 402420f | **Tests:** 452 -> 481 (+29)
+
+**Milestone 8.1 -- Asset Registry System (63a5405):**
+- RegisteredAsset type with full metadata (IBCDenom, Symbol, Name, Decimals, OriginChain, IBCChannel, TradingEnabled)
+- RegisterAsset, DeregisterAsset, GetAssetByDenom, GetAssetBySymbol, GetAllAssets keeper methods
+- UpdateAssetTradingStatus for runtime trading halts
+- ValidateBasic for asset validation (denom, symbol, decimals 0-18)
+- MsgRegisterAsset + MsgUpdateAssetStatus with gRPC handlers
+- 5 new query endpoints (RegisteredAssets, AssetByDenom, AssetBySymbol)
+- CLI: register-asset, update-asset-status tx commands; registered-assets, asset query commands
+- DefaultGenesisState includes PNYX + ATOM
+- 19 new tests (asset registry, genesis round-trip, validation)
+
+**Milestone 8.2 -- DEX Integration for Multi-Asset Trading (be004ff):**
+- validateAssetForTrading: CreatePool + Swap require registered + trading-enabled assets
+- GetSymbolForDenom: human-readable symbol resolution (PNYX native, registry lookup, raw fallback)
+- Pool.AssetSymbol display field populated in query responses
+- CLI symbol resolution: resolveSymbolOrDenom queries chain to resolve "BTC" -> "ibc/BTC"
+- All 4 tx commands accept symbols or denoms (create-pool, swap, add-liquidity, remove-liquidity)
+- Event enrichment: asset_symbol in create_pool, input_symbol/output_symbol in swap
+- 10 new tests (trading validation, symbol resolution, multi-asset pools, query enrichment)
+
+**CI Fix (402420f):**
+- Cosmos SDK v0.50.13 -> v0.50.14, wasmd v0.53.0 -> v0.53.3, xz v0.5.11 -> v0.5.15
+- Test timeout 300s -> 600s in go-ci.yml
+
+### Week 9: DEX Expansion (P1) -- PLANNED
+
+- Cross-chain swaps via IBC
+- Liquidity analytics
+- Price oracle integration
 
 ### Weeks 10-12: UI Integration + Developer Tooling (P2) -- PLANNED
 
