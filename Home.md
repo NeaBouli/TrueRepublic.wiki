@@ -56,8 +56,8 @@ Welcome to the TrueRepublic technical documentation wiki.
 | | |
 |---|---|
 | **Repository** | https://github.com/NeaBouli/TrueRepublic |
-| **Version** | 0.1.0-alpha |
-| **Status** | Pre-production (Testnet Ready) |
+| **Version** | v0.3.0 |
+| **Status** | Complete (Released March 2, 2026) |
 | **License** | Apache 2.0 |
 
 ## Technology Stack
@@ -65,8 +65,9 @@ Welcome to the TrueRepublic technical documentation wiki.
 | Layer | Technology | Version |
 |-------|-----------|---------|
 | Consensus | CometBFT | v0.38.21 |
-| Application | Cosmos SDK | v0.50.13 |
-| Language | Go | 1.23.5 |
+| Application | Cosmos SDK | v0.50.14 |
+| Language | Go | 1.24 |
+| IBC | ibc-go | v8.4.0 |
 | Smart Contracts | CosmWasm (Rust) | cosmwasm-std 3 |
 | Web Frontend | React + Tailwind CSS | 18.2 / 3.4 |
 | Mobile | React Native + Expo | 0.74 / 51.0 |
@@ -98,9 +99,9 @@ Welcome to the TrueRepublic technical documentation wiki.
 
 ## Key Metrics
 
-- **182 unit tests** across 3 modules (2,705 lines of test code)
-- **17 transaction types** (13 governance + 4 DEX)
-- **6 query endpoints** (4 governance + 2 DEX)
+- **577 tests across 3 languages** (533 Go + 26 Rust + 18 Frontend)
+- **29 transaction types** (23 governance + 6 DEX)
+- **12 query endpoints** (7 governance + 5 DEX)
 - **5 tokenomics equations** fully implemented
 - **30+ documentation pages** in `/docs`
 

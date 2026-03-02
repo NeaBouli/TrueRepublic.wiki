@@ -1,6 +1,6 @@
 # Feature Matrix
 
-Detailed feature completion matrix for TrueRepublic v0.3.0-dev (Week 8/12).
+Detailed feature completion matrix for TrueRepublic v0.3.0 (100% Complete).
 
 ---
 

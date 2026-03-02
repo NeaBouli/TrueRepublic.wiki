@@ -31,8 +31,8 @@ API LAYER
 ├── ABCI Queries ← Custom module queries via /custom/{module}/...
 └── WebSocket (port 26657/websocket) ← Real-time events
     ↓
-APPLICATION LAYER (Cosmos SDK v0.50.13)
-├── x/truedemocracy ← Core governance (13 msg types, 116 tests)
+APPLICATION LAYER (Cosmos SDK v0.50.14)
+├── x/truedemocracy ← Core governance (23 msg types, 419 tests)
 │   ├── keeper.go ← Domain CRUD, proposals, ratings
 │   ├── anonymity.go ← Permission register, domain key pairs (WP S4)
 │   ├── stones.go ← VoteToEarn, stone voting, list sorting (WP S3.1)
@@ -40,7 +40,7 @@ APPLICATION LAYER (Cosmos SDK v0.50.13)
 │   ├── governance.go ← Admin election, exclusion, cleanup (WP S3.6)
 │   ├── validator.go ← Proof of Domain, staking, transfer limits
 │   └── slashing.go ← Double-sign (5%), downtime (1%)
-├── x/dex ← AMM exchange (4 msg types, 24 tests)
+├── x/dex ← AMM exchange (6 msg types, 68 tests)
 │   └── keeper.go ← CreatePool, Swap (x*y=k), Add/RemoveLiquidity
 ├── treasury/keeper ← Tokenomics equations 1-5 (31 tests)
 │   └── rewards.go ← Domain interest, staking rewards, decay
@@ -65,16 +65,16 @@ STORAGE LAYER
 
 ## Technology Stack
 
-### Backend: Go 1.23+
+### Backend: Go 1.24+
 
 | Aspect | Detail |
 |--------|--------|
 | **Why Go?** | Cosmos SDK requirement, excellent performance, strong concurrency |
 | **Key Libraries** | Cosmos SDK, CometBFT, Cobra CLI, LevelDB |
 | **Build** | `make build` produces `truerepublicd` binary |
-| **Test** | `go test ./... -race -cover` (182 tests) |
+| **Test** | `go test ./... -race -cover` (577 tests: 533 Go + 26 Rust + 18 Frontend) |
 
-### Framework: Cosmos SDK v0.50.13
+### Framework: Cosmos SDK v0.50.14
 
 | Aspect | Detail |
 |--------|--------|
@@ -148,11 +148,25 @@ STORAGE LAYER
 
 **Reasoning:** Simplicity, fully on-chain (no off-chain matching), anyone can provide liquidity, proven model. 1% PNYX burn creates deflationary pressure (WP S5).
 
-### 5. Why Domain Key Pairs over ZKP?
+### 5. Privacy Architecture: Domain Keys + ZKP
 
-**Decision:** Ed25519 domain-specific keys for anonymous voting
+**Decision:** Dual-layer privacy -- Domain Keys (active) + ZKP (architecture ready)
 
-**Reasoning:** Simpler than zero-knowledge proofs, no complex cryptographic overhead, domain key is unlinkable to master key, sufficient privacy for governance voting. ZKP can be added later.
+**Current (v0.3.0):**
+- Domain Key Pairs: Active for voting privacy
+- Dual-Key System: Global + Domain keys
+- Permission Register: Big Purge mechanism (90 days)
+
+**ZKP Architecture (v0.4.0 Integration):**
+- Groth16 circuit designed and tested (gnark library)
+- MiMC Merkle trees for membership proofs
+- Nullifier store for double-vote prevention
+- Client-side proof generation (gnark-wasm) in progress
+
+**Migration Path:**
+1. v0.3.0: Domain Keys (active)
+2. v0.4.0: ZKP Client (optional, gnark-wasm)
+3. v0.5.0+: ZKP Default (Domain Keys as fallback)
 
 ### 6. Why a 3-Column Layout?
 
@@ -172,7 +186,7 @@ STORAGE LAYER
 
 ### x/truedemocracy -- Core Governance
 
-**13 message types, 116 tests, 6 source files + types/module/CLI**
+**23 message types, 419 tests, 6 source files + types/module/CLI**
 
 ```
 x/truedemocracy/
@@ -183,15 +197,15 @@ x/truedemocracy/
 ├── governance.go     ← Admin election, member exclusion, inactivity cleanup
 ├── validator.go      ← PoD registration, staking, transfer limits
 ├── slashing.go       ← Double-sign (5%), downtime (1%), jailing
-├── msgs.go           ← 13 SDK message types with validation
+├── msgs.go           ← 23 SDK message types with validation
 ├── msg_server.go     ← gRPC message handlers
-├── cli.go            ← 13 tx + 4 query CLI commands
+├── cli.go            ← 24 tx + 7 query CLI commands
 ├── querier.go        ← Legacy ABCI query routes
 ├── query_server.go   ← gRPC query handlers
 ├── types.go          ← Domain, Validator, Issue, Suggestion, Rating
 ├── tree.go           ← Hierarchical node tree for vote propagation
 ├── module.go         ← SDK module wiring, InitGenesis, EndBlock
-└── *_test.go         ← 116 tests (stones, lifecycle, governance, anonymity, validator, slashing)
+└── *_test.go         ← 419 tests (stones, lifecycle, governance, anonymity, validator, slashing)
 ```
 
 **EndBlock Processing Order:**
@@ -204,19 +218,19 @@ x/truedemocracy/
 
 ### x/dex -- Decentralized Exchange
 
-**4 message types, 24 tests**
+**6 message types, 68 tests**
 
 ```
 x/dex/
 ├── keeper.go         ← CreatePool, Swap (x*y=k), AddLiquidity, RemoveLiquidity
-├── msgs.go           ← 4 message types
+├── msgs.go           ← 6 message types
 ├── msg_server.go     ← gRPC message handlers
-├── cli.go            ← 4 tx + 2 query CLI commands
+├── cli.go            ← 6 tx + 4 query CLI commands
 ├── querier.go        ← Legacy ABCI query routes
 ├── query_server.go   ← gRPC query handlers
 ├── types.go          ← Pool type, fee constants (SwapFeeBps=30, BurnBps=100)
 ├── module.go         ← SDK module wiring
-└── keeper_test.go    ← 24 tests (swap, liquidity, fees, burn)
+└── keeper_test.go    ← 68 tests (swap, liquidity, fees, burn)
 ```
 
 **Swap Formula:** `output = (outReserve * input * 9970) / (inReserve * 10000 + input * 9970)`

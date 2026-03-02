@@ -6,10 +6,14 @@ Testing documentation and coverage statistics for TrueRepublic.
 
 | Module | Tests | Lines of Test Code | Coverage |
 |--------|-------|-------------------|----------|
-| x/truedemocracy | 116 | ~1,800 | 45.5% |
-| x/dex | 24 | ~400 | 26.2% |
+| x/truedemocracy | 419 | ~6,500 | 72.3% |
+| x/dex (+ multi_asset + analytics + querier) | 68 | ~1,200 | 68.5% |
 | treasury/keeper | 31 | ~500 | 97.0% |
-| **Total Backend** | **182** | **~2,705** | **52.1%** |
+| Root (IBC) | 15 | ~300 | 61.0% |
+| **Total Backend (Go)** | **533** | **~8,500** | **72.8%** |
+| Rust (CosmWasm contracts) | 26 | ~800 | -- |
+| Frontend (React components) | 18 | ~400 | -- |
+| **Grand Total** | **577** | **~9,700** | -- |
 
 **Goal:** 80% coverage across all codebases
 
@@ -17,7 +21,7 @@ Testing documentation and coverage statistics for TrueRepublic.
 
 ## Test Types
 
-### Unit Tests (182 tests)
+### Tests (577 total)
 
 **Running Tests:**
 
@@ -26,10 +30,10 @@ Testing documentation and coverage statistics for TrueRepublic.
 make test
 
 # Run with coverage
-go test ./... -cover
+go test ./... -cover -count=1 -timeout=600s
 
 # Run with race detector
-go test ./... -race -cover
+go test ./... -race -cover -count=1 -timeout=600s
 
 # Specific module
 go test ./x/truedemocracy/... -v
@@ -58,7 +62,7 @@ func TestCreateDomain(t *testing.T) {
 
 ### Test Breakdown by Module
 
-**x/truedemocracy (116 tests):**
+**x/truedemocracy (419 tests):**
 
 | Test File | Tests | What It Covers |
 |-----------|-------|---------------|
@@ -68,12 +72,32 @@ func TestCreateDomain(t *testing.T) {
 | anonymity_test.go | 15 | Permission register, domain key pairs, purge |
 | validator_test.go | 26 | PoD registration, staking, transfer limits |
 | slashing_test.go | 6 | Double-sign (5%), downtime (1%), jailing |
+| scoring_test.go | 15 | Systemic Consensing score computation, ranking |
+| election_test.go | 15 | Person election voting modes, tally logic |
+| crypto_test.go | 5 | Ed25519 dual-key derivation, onboarding |
+| big_purge_test.go | 9 | EndBlock Big Purge, permission reg cleanup |
+| onboarding_test.go | 7 | Two-step member onboarding flow |
+| merkle_test.go | 16 | MiMC Merkle tree, commitment computation |
+| zkp_test.go | 9 | Groth16 circuit setup, prove, verify |
+| zkp_voting_test.go | 28 | MsgRateWithProof, E2E ZKP voting flow |
+| zkp_identity_test.go | 17 | Identity commitments, nullifier store |
+| query_zkp_test.go | 8 | ZKP queries (nullifier, purge, state) |
+| genesis_test.go | 8 | Genesis round-trip, state export/import |
+| wasm_bindings_test.go | 15 | CosmWasm custom query + msg encoder |
+| treasury_bridge_test.go | 8 | Deposit, withdraw, round-trip accounting |
+| domain_interest_test.go | 5 | Domain interest eq.4, decay, EndBlock |
+| querier_test.go | 6 | Legacy ABCI query routes |
+| msg_server_test.go | ~85 | gRPC message handlers, all 23 msg types |
 
-**x/dex (24 tests):**
+**x/dex (68 tests):**
 
 | Test File | Tests | What It Covers |
 |-----------|-------|---------------|
 | keeper_test.go | 24 | Pool creation, swaps, liquidity, fees, burn |
+| asset_registry_test.go | 14 | Register, deregister, validation, genesis |
+| multi_asset_test.go | 10 | Trading validation, symbols, multi-pool |
+| analytics_test.go | 12 | Volume tracking, fee analytics, liquidity depth |
+| querier_test.go | 8 | Legacy ABCI query routes for DEX |
 
 **treasury/keeper (31 tests):**
 
@@ -203,9 +227,9 @@ jobs:
       - uses: actions/checkout@v2
       - uses: actions/setup-go@v2
         with:
-          go-version: 1.23
+          go-version: 1.24
       - run: make test
-      - run: go test ./... -cover -coverprofile=coverage.out
+      - run: go test ./... -cover -count=1 -timeout=600s -coverprofile=coverage.out
 ```
 
 **React CI (.github/workflows/react-ci.yml):**
@@ -246,6 +270,8 @@ jobs:
 ---
 
 ## Test Improvements Needed
+
+> **Note:** Coverage has significantly improved since these targets were originally set (from 182 to 577 tests). Many of the files below now have substantially higher coverage than listed. The targets remain as aspirational goals.
 
 ### High Priority
 
