@@ -56,8 +56,8 @@ Welcome to the TrueRepublic technical documentation wiki.
 | | |
 |---|---|
 | **Repository** | https://github.com/NeaBouli/TrueRepublic |
-| **Version** | v0.3.0 |
-| **Status** | Complete (Released March 2, 2026) |
+| **Version** | v0.4.0 |
+| **Status** | Complete (Released March 4, 2026) |
 | **License** | Apache 2.0 |
 
 ## Technology Stack
@@ -83,11 +83,12 @@ Welcome to the TrueRepublic technical documentation wiki.
 | Stones Voting | Dynamic ranking, VoteToEarn |
 | Proof-of-Domain Consensus | Anti-whale, community-aligned |
 | Integrated DEX | AMM with x*y=k, 0.3% fee, 1% PNYX burn |
-| Anonymous Voting | Domain key pairs (WP S4) |
+| Anonymous Voting | Domain key pairs + ZKP (WP S4) |
 | VoteToEarn | Rewards for participation |
 | CosmWasm Support | Wasm smart contracts |
 | Suggestion Lifecycle | Green/yellow/red zones, auto-delete |
 | Admin Election | Stone-based, continuous |
+| **Web Client (v0.4.0)** | React 18 + TypeScript + Vite + CosmJS |
 
 ## Getting Started
 
@@ -103,6 +104,7 @@ Welcome to the TrueRepublic technical documentation wiki.
 - **29 transaction types** (23 governance + 6 DEX)
 - **12 query endpoints** (7 governance + 5 DEX)
 - **5 tokenomics equations** fully implemented
+- **20+ React components** in web client (22 routes, 7 stores, 10 services)
 - **30+ documentation pages** in `/docs`
 
 ## Community

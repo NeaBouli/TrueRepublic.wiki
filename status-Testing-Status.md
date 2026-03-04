@@ -33,8 +33,11 @@ go test ./x/truedemocracy/... -v
 # Rust contract tests
 cd contracts && cargo test --workspace
 
-# Frontend tests
+# Frontend tests (legacy)
 cd web-wallet && npm test
+
+# Web client (v0.4.0)
+cd client-web && npm run build   # TypeScript + Vite build
 ```
 
 ## Go Tests (533)
@@ -109,6 +112,23 @@ cd web-wallet && npm test
 | SpotPriceDisplay | 2 | Price calculation, reverse price |
 | SwapEstimate | 3 | Estimate display, slippage warning, route display |
 
+## Web Client (v0.4.0)
+
+The web client at `client-web/` is a React 18.2 + TypeScript 5.9 application built with Vite 7.3.
+
+| Category | Count | Details |
+|----------|-------|---------|
+| Components | 20+ | Auth, Wallet, Governance, DEX, ZKP, Membership, Admin, Network, Common |
+| Routes | 22 | Full routing via React Router v6 |
+| Stores | 7 | Zustand: wallet, governance, dex, identity, membership, admin, network |
+| Services | 10 | CosmJS-based blockchain interaction services |
+| Build size | 693 kB | Gzipped production build |
+
+**Known Limitations:**
+- ZKP: Mock implementation (SHA-256, 2s proof gen) — real gnark-wasm in v0.4.1
+- Transaction history: Not yet implemented
+- IBC: Query support only (no cross-chain transfers in UI)
+
 ## Test Growth Over Versions
 
 | Version | Go | Rust | Frontend | Total | Delta |
@@ -125,6 +145,7 @@ cd web-wallet && npm test
 | v0.3.0 W10 | 533 | 0 | 18 | 551 | +32 |
 | v0.3.0 W11 | 533 | 26 | 18 | 577 | +26 |
 | v0.3.0 W12 | 533 | 26 | 18 | 577 | 5 docs |
+| **v0.4.0** | **533** | **26** | **18** | **577** | **+20 components** |
 
 ---
 

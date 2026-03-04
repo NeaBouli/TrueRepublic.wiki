@@ -31,8 +31,7 @@ Development roadmap for TrueRepublic.
 
 ## v0.3 -- Advanced Security & Platform Expansion
 
-**Target:** Q3 2026
-**Status:** In Progress (100% complete, 12/12 weeks)
+**Status:** Complete (v0.3.0, 02.03.2026)
 **Full Spec:** `docs/V0.3.0_ROADMAP.md`
 
 ### Weeks 1-4: ZKP Anonymity Layer (P0) -- COMPLETE
@@ -173,43 +172,33 @@ CI updated: cargo clippy/build/test --workspace
 - CONTRIBUTING.md: Development workflow, testing, code review, community guidelines
 - QUICKSTART.md: 5-minute getting started, local chain, example transactions
 
-## v0.4.0 -- Optional Indexer Stack
+## v0.4.0 -- Web Client
+
+**Status:** Complete (v0.4.0, 04.03.2026)
+
+Full-featured React web client for TrueRepublic/PNYX blockchain.
+
+- **Wallet:** Create/import (BIP39), AES-GCM encryption, send PNYX, balance display
+- **Governance:** Domain browser, issue/suggestion lists, create suggestions, place stones
+- **DEX:** Swap interface, pool list, add/remove liquidity, LP position tracking
+- **ZKP:** Identity management, mock proof generation, anonymous voting with nullifier prevention
+- **Membership:** Invite link parsing, 2-step onboarding flow
+- **Admin:** Domain statistics, member management, invite generation
+- **Network:** Real-time stats, PoD validator list, recent blocks, IBC channels
+- **UX:** Mobile navigation, error boundary, toast notifications, loading skeletons
+
+**Tech:** React 18.2 + TypeScript 5.9 + Vite 7.3 + CosmJS 0.32.4 + Zustand 4.5 + TailwindCSS 3.4
+**Build:** ~693 kB gzipped | 20+ components | 22 routes | 7 stores | 10 services
+
+## v0.4.1 -- ZKP Client Integration
 
 **Target:** Q2 2026
 **Status:** Planned
-**Full Spec:** `docs/V0.4.0_OPTIONAL_INDEXER_STACK.md` (pending)
 
-**CRITICAL:** Entire stack is OPTIONAL. Zero consensus impact. Fail-safe architecture.
-
-**Phase 1 -- Snapshot Indexer (P0):**
-- Separate `truerepublic-indexer` service (Go)
-- Postgres schema: Domains, Memberships, Proposals, Votes
-- Event consumption via RPC/gRPC
-- Idempotent upserts, restart-safe
-- Docker Compose integration (INDEXER_ENABLED=false default)
-- Prometheus metrics (+15-20 tests)
-
-**Phase 2 -- Full-History Mode (P1, Optional):**
-- History tables: Events, Changes, Timeline
-- Rebuild/Backfill CLI (--start-height, --end-height)
-- Deterministic replay (+10-15 tests)
-
-**Phase 3 -- Read-Only API (P0):**
-- Separate `truerepublic-api` service (Go/REST)
-- OpenAPI spec
-- Endpoints: /v1/domains, /v1/proposals, /v1/votes
-- Rate limiting + CORS, read-only DB user (+8-10 tests)
-
-**Phase 4 -- Minimal Explorer (P1):**
-- `truerepublic-explorer` (Next.js)
-- Dashboard: KPIs, Recent Proposals, Indexer Lag
-- Domain/Proposal browser (read-only, NO wallet) (+5 tests)
-
-**Phase 5 -- Wallet Actions (P2, Security Review Required):**
-- NOT before external security review + 10-point threat model
-- Keplr/Leap integration, TX signing, anti-phishing UX (+20 tests)
-
-**Security:** 10-point threat model required. DB/API failure → chain unaffected. Read-only by default.
+- Real gnark-wasm compilation from Go circuit
+- Groth16 proof generation in browser
+- Transaction history
+- IBC cross-chain transfers in UI
 
 ## v0.5.0 -- DEX Expansion
 
