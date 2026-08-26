@@ -167,7 +167,7 @@ fee = min(500 * 15, 500 * 10) = min(7,500, 5,000) = 5,000 PNYX
 **CLI:**
 ```bash
 truerepublicd tx truedemocracy submit-proposal \
-    [domain] [issue] [suggestion] [fee]pnyx [external-link] \
+    [domain] [issue] [suggestion] [fee]upnyx [external-link] \
     --from mykey --chain-id truerepublic-1
 ```
 
@@ -334,12 +334,12 @@ Implemented in `x/truedemocracy/anonymity.go`.
 
 ### truedemocracy Query Endpoints
 
-| Route | ABCI Path | Returns |
-|-------|-----------|---------|
-| Domain | `custom/truedemocracy/domain/{name}` | Single Domain JSON |
-| Domains | `custom/truedemocracy/domains` | Array of all domains |
-| Validator | `custom/truedemocracy/validator/{addr}` | Single Validator JSON |
-| Validators | `custom/truedemocracy/validators` | Array of all validators |
+| Route | gRPC method | Returns |
+|-------|-------------|---------|
+| Domain | `/truedemocracy.Query/Domain` | Single Domain JSON bytes |
+| Domains | `/truedemocracy.Query/Domains` | Array of all domains as JSON bytes |
+| Validator | `/truedemocracy.Query/Validator` | Single Validator JSON bytes |
+| Validators | `/truedemocracy.Query/Validators` | Array of all validators as JSON bytes |
 
 **CLI:**
 ```bash
@@ -486,10 +486,10 @@ asset_out = asset_reserve * shares / total_shares
 
 ### DEX Query Endpoints
 
-| Route | ABCI Path | Returns |
-|-------|-----------|---------|
-| Pool | `custom/dex/pool/{denom}` | Single Pool JSON |
-| Pools | `custom/dex/pools` | Array of all pools |
+| Route | gRPC method | Returns |
+|-------|-------------|---------|
+| Pool | `/dex.Query/Pool` | Single Pool JSON bytes |
+| Pools | `/dex.Query/Pools` | Array of all pools as JSON bytes |
 
 ---
 
@@ -520,10 +520,12 @@ asset_out = asset_reserve * shares / total_shares
 | 1 | `CalcDomainCost(fee)` | `fee * CDom * CEarn` | Domain creation cost |
 | 2 | `CalcReward(treasure)` | `treasure / CEarn` | VoteToEarn reward |
 | 3 | `CalcPutPrice(treasure, n)` | `min(reward * CPut, reward * n)` | Proposal submission fee |
-| 4 | `CalcDomainInterest(treasure, T, released)` | `treasure * ApyDom * T * (1 - released/SupplyMax)` | Domain treasury interest |
-| 5 | `CalcNodeReward(stake, T, released)` | `stake * ApyNode * T * (1 - released/SupplyMax)` | Validator staking reward |
+| 4 | `CalcDomainInterest(treasure, payouts, canonicalBankSupply, T)` | `treasure * ApyDom * T * (1 - canonicalBankSupply/SupplyMax)`, capped by interval payouts | Domain treasury interest |
+| 5 | `CalcNodeReward(stake, canonicalBankSupply, T)` | `stake * ApyNode * T * (1 - canonicalBankSupply/SupplyMax)` | Validator staking reward |
 
-**Release decay:** `factor = 1 - totalReleased / 21,000,000`
+**Release decay:** `factor = 1 - canonicalBankSupply / 21,000,000`. New
+validator/domain rewards and validator slash burns pass through the shared
+issuance service; reward claims commit atomically with their capped bank mint.
 
 As more PNYX enters circulation, rewards decrease proportionally, preventing runaway inflation.
 

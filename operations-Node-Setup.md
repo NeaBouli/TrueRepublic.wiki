@@ -43,7 +43,7 @@ Complete guide to deploying a TrueRepublic full node.
 ### Software Requirements
 
 - Docker 20.10+ (for Docker setup)
-- Go 1.23+ (for native setup)
+- Go 1.26.6 (for native setup)
 - Git 2.30+
 
 ---
@@ -199,15 +199,15 @@ docker-compose logs --tail=100 truerepublic-node
 ### Step 1: Install Go
 
 ```bash
-# Download Go 1.23
+# Download Go 1.26.6
 cd ~
-wget https://go.dev/dl/go1.23.0.linux-amd64.tar.gz
+wget https://go.dev/dl/go1.26.6.linux-amd64.tar.gz
 
 # Remove old Go (if exists)
 sudo rm -rf /usr/local/go
 
 # Extract
-sudo tar -C /usr/local -xzf go1.23.0.linux-amd64.tar.gz
+sudo tar -C /usr/local -xzf go1.26.6.linux-amd64.tar.gz
 
 # Add to PATH
 echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.bashrc
@@ -216,7 +216,7 @@ source ~/.bashrc
 
 # Verify
 go version
-# Should show: go version go1.23.0 linux/amd64
+# Should show: go version go1.26.6 linux/amd64
 ```
 
 ### Step 2: Clone and Build
@@ -244,7 +244,8 @@ truerepublicd version
 
 ```bash
 # Initialize node
-truerepublicd init my-node-name --chain-id truerepublic-1
+truerepublicd init my-node-name --chain-id truerepublic-1 \
+  --bootstrap-operator "$BOOTSTRAP_OPERATOR"
 
 # This creates:
 # ~/.truerepublic/config/config.toml
@@ -277,7 +278,8 @@ Key settings:
 
 ```toml
 [p2p]
-# Your node's external address
+# Public seed/sentry/RPC roles use one explicit interface and advertised address.
+laddr = "tcp://YOUR_INTERFACE_IP:26656"
 external_address = "tcp://YOUR_IP:26656"
 
 # Seed nodes (initial peers)
@@ -301,12 +303,15 @@ cache_size = 10000
 
 [rpc]
 # Enable RPC
-laddr = "tcp://0.0.0.0:26657"
+laddr = "tcp://127.0.0.1:26657"
+unsafe = false
+cors_allowed_origins = []
+pprof_laddr = ""
 
 [instrumentation]
 # Enable Prometheus metrics
 prometheus = true
-prometheus_listen_addr = ":26660"
+prometheus_listen_addr = "127.0.0.1:26660"
 ```
 
 Edit `app.toml`:
@@ -321,12 +326,13 @@ Key settings:
 [api]
 # Enable REST API
 enable = true
-address = "tcp://0.0.0.0:1317"
+address = "tcp://127.0.0.1:1317"
+enabled-unsafe-cors = false
 
 [grpc]
 # Enable gRPC
 enable = true
-address = "0.0.0.0:9090"
+address = "127.0.0.1:9090"
 
 [state-sync]
 # Snapshots for state sync
@@ -445,14 +451,13 @@ Open required ports:
 # P2P
 sudo ufw allow 26656/tcp
 
-# RPC (if needed publicly)
-sudo ufw allow 26657/tcp
+# Reviewed TLS query proxy
+sudo ufw allow 443/tcp
 
-# REST API (if needed publicly)
-sudo ufw allow 1317/tcp
-
-# gRPC (if needed publicly)
-sudo ufw allow 9090/tcp
+# Direct client listeners stay private
+sudo ufw deny 26657/tcp
+sudo ufw deny 1317/tcp
+sudo ufw deny 9090/tcp
 
 # Prometheus (local only)
 sudo ufw allow from 127.0.0.1 to any port 26660
@@ -460,6 +465,10 @@ sudo ufw allow from 127.0.0.1 to any port 26660
 # Enable firewall
 sudo ufw enable
 ```
+
+Run the
+[role-based network-policy validator](https://github.com/NeaBouli/TrueRepublic/blob/main/docs/node-operators/configuration/network-policy.md)
+before treating this configuration as rollout evidence.
 
 ---
 
@@ -643,7 +652,8 @@ sudo systemctl start truerepublicd
 rm -rf ~/.truerepublic/data
 
 # Reinitialize
-truerepublicd init my-node-name --chain-id truerepublic-1
+truerepublicd init my-node-name --chain-id truerepublic-1 \
+  --bootstrap-operator "$BOOTSTRAP_OPERATOR"
 
 # Restore config
 # (keys, genesis, config.toml, app.toml)

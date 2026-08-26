@@ -20,19 +20,19 @@ Complete architectural documentation of TrueRepublic/PNYX blockchain.
 
 ```
 CLIENT LAYER
-├── Web Wallet (React 18 + Keplr + CosmJS + Tailwind)
-├── Mobile Wallet (React Native + Expo + CosmJS)
+├── Maintained client-web (React + TypeScript + CosmJS)
+├── Legacy web/mobile clients (retired; Git history only)
 └── CLI (truerepublicd, Cobra-based)
     ↓
 API LAYER
 ├── CometBFT RPC (port 26657) ← Primary query/broadcast interface
 ├── REST/LCD API (port 1317) ← Standard Cosmos REST
 ├── gRPC API (port 9090) ← Protobuf RPC
-├── ABCI Queries ← Custom module queries via /custom/{module}/...
+├── Module gRPC queries ← Registered truedemocracy.Query and dex.Query services
 └── WebSocket (port 26657/websocket) ← Real-time events
     ↓
-APPLICATION LAYER (Cosmos SDK v0.50.14)
-├── x/truedemocracy ← Core governance (23 msg types, 419 tests)
+APPLICATION LAYER (Cosmos SDK v0.50.15)
+├── x/truedemocracy ← Core governance (25 msg types, 552 recovery cases)
 │   ├── keeper.go ← Domain CRUD, proposals, ratings
 │   ├── anonymity.go ← Permission register, domain key pairs (WP S4)
 │   ├── stones.go ← VoteToEarn, stone voting, list sorting (WP S3.1)
@@ -40,14 +40,14 @@ APPLICATION LAYER (Cosmos SDK v0.50.14)
 │   ├── governance.go ← Admin election, exclusion, cleanup (WP S3.6)
 │   ├── validator.go ← Proof of Domain, staking, transfer limits
 │   └── slashing.go ← Double-sign (5%), downtime (1%)
-├── x/dex ← AMM exchange (6 msg types, 68 tests)
+├── x/dex ← AMM exchange (7 msg types, 138 recovery cases)
 │   └── keeper.go ← CreatePool, Swap (x*y=k), Add/RemoveLiquidity
-├── treasury/keeper ← Tokenomics equations 1-5 (31 tests)
+├── treasury/keeper ← Tokenomics equations 1-5 (36 tests)
 │   └── rewards.go ← Domain interest, staking rewards, decay
 ├── CosmWasm ← Smart contracts (governance.rs, treasury.rs)
 └── Standard modules (auth, bank, staking, etc.)
     ↓
-CONSENSUS LAYER (CometBFT v0.38.21)
+CONSENSUS LAYER (CometBFT v0.38.26)
 ├── Byzantine Fault Tolerance (instant finality)
 ├── P2P Networking (port 26656)
 ├── Block Production (~5s blocks)
@@ -65,25 +65,25 @@ STORAGE LAYER
 
 ## Technology Stack
 
-### Backend: Go 1.24+
+### Backend: Go 1.26.6
 
 | Aspect | Detail |
 |--------|--------|
 | **Why Go?** | Cosmos SDK requirement, excellent performance, strong concurrency |
 | **Key Libraries** | Cosmos SDK, CometBFT, Cobra CLI, LevelDB |
 | **Build** | `make build` produces `truerepublicd` binary |
-| **Test** | `go test ./... -race -cover` (577 tests: 533 Go + 26 Rust + 18 Frontend) |
+| **Test** | `CGO_ENABLED=1 ./scripts/go-packages.sh go test -race -cover -count=1 -timeout=600s` (1,683 standard-suite Go cases, including GH-244 rollout-genesis qualification, GH-225 release compatibility, GH-222 install-lifecycle, GH-209 recipient-binding and GH-206 test-only prover coverage; separate GH-206/GH-209 Go/WASM, GH-175/GH-178/GH-181 IBC, and GH-184 upgrade gates excluded) |
 
-### Framework: Cosmos SDK v0.50.14
+### Framework: Cosmos SDK v0.50.15
 
 | Aspect | Detail |
 |--------|--------|
 | **Why Cosmos SDK?** | Proven blockchain framework, modular, IBC-ready, battle-tested |
 | **Custom Modules** | `x/truedemocracy`, `x/dex` |
-| **Standard Modules** | auth, bank, staking, gov, distribution |
+| **Standard Modules** | auth, bank, crisis, consensus params, capability, IBC, transfer, wasm, upgrade; `x/staking` and `x/distribution` are unmounted fail-closed boundaries, while governance is custom `x/truedemocracy` |
 | **Codec** | Amino (legacy) + Protobuf (modern) |
 
-### Consensus: CometBFT v0.38.21
+### Consensus: CometBFT v0.38.26
 
 | Aspect | Detail |
 |--------|--------|
@@ -102,13 +102,11 @@ STORAGE LAYER
 
 ### Frontend: React 18
 
-| Aspect | Web | Mobile |
-|--------|-----|--------|
-| **Framework** | React 18 | React Native 0.74 + Expo 51 |
-| **Styling** | Tailwind CSS 3.4 | React Native StyleSheet |
-| **Navigation** | React Router 6 | React Navigation 6.5 |
-| **Wallet** | Keplr browser extension | In-app key management |
-| **Blockchain** | CosmJS 0.32-0.38 | CosmJS 0.32-0.38 |
+| Aspect | Maintained web | Native mobile |
+|--------|----------------|---------------|
+| **Status** | Recovery-verified client | No supported client; former prototype retired under GH-102 |
+| **Wallet** | Reviewed browser/CosmJS boundary | New secure-custody design required |
+| **Blockchain** | Current maintained CosmJS line | Current chain compatibility must be proven before release |
 
 ---
 
@@ -148,25 +146,11 @@ STORAGE LAYER
 
 **Reasoning:** Simplicity, fully on-chain (no off-chain matching), anyone can provide liquidity, proven model. 1% PNYX burn creates deflationary pressure (WP S5).
 
-### 5. Privacy Architecture: Domain Keys + ZKP
+### 5. Why Domain Key Pairs over ZKP?
 
-**Decision:** Dual-layer privacy -- Domain Keys (active) + ZKP (architecture ready)
+**Decision:** Ed25519 domain-specific keys for anonymous voting
 
-**Current (v0.3.0):**
-- Domain Key Pairs: Active for voting privacy
-- Dual-Key System: Global + Domain keys
-- Permission Register: Big Purge mechanism (90 days)
-
-**ZKP Architecture (v0.4.0 Integration):**
-- Groth16 circuit designed and tested (gnark library)
-- MiMC Merkle trees for membership proofs
-- Nullifier store for double-vote prevention
-- Client-side proof generation (gnark-wasm) in progress
-
-**Migration Path:**
-1. v0.3.0: Domain Keys (active)
-2. v0.4.0: ZKP Client (optional, gnark-wasm)
-3. v0.5.0+: ZKP Default (Domain Keys as fallback)
+**Reasoning:** Simpler than zero-knowledge proofs, no complex cryptographic overhead, domain key is unlinkable to master key, sufficient privacy for governance voting. ZKP can be added later.
 
 ### 6. Why a 3-Column Layout?
 
@@ -186,7 +170,19 @@ STORAGE LAYER
 
 ### x/truedemocracy -- Core Governance
 
-**23 message types, 419 tests, 6 source files + types/module/CLI**
+The current module does not yet expose a first-class, binding formal ballot
+lifecycle. GH-231 documents the deferred, optional architecture for immutable
+systemic-consensing, yes/no/abstain, person-election and hybrid ballots; future
+implementation remains tracked by GH-232 and grants no rollout credit. See the
+[Optional Ballot Architecture](https://github.com/NeaBouli/TrueRepublic/blob/main/docs/GOVERNANCE_BALLOT_ARCHITECTURE.md).
+
+GH-236's [Sovereign V4 Edge Architecture](https://github.com/NeaBouli/TrueRepublic/blob/main/docs/SOVEREIGN_V4_EDGE_ARCHITECTURE.md)
+keeps TRChain as the only settlement/governance chain and defines reversible
+citizen-node, mobile-verification, civic-workflow and domain-app slices. It is
+implemented only through GH-241's unwired V4-0 canonical Go protocol package;
+no client/runtime is active and the track grants no rollout credit.
+
+**23 message types, 505 recovery cases**
 
 ```
 x/truedemocracy/
@@ -197,15 +193,14 @@ x/truedemocracy/
 ├── governance.go     ← Admin election, member exclusion, inactivity cleanup
 ├── validator.go      ← PoD registration, staking, transfer limits
 ├── slashing.go       ← Double-sign (5%), downtime (1%), jailing
-├── msgs.go           ← 23 SDK message types with validation
+├── msgs.go           ← 13 SDK message types with validation
 ├── msg_server.go     ← gRPC message handlers
 ├── cli.go            ← 24 tx + 7 query CLI commands
-├── querier.go        ← Legacy ABCI query routes
 ├── query_server.go   ← gRPC query handlers
 ├── types.go          ← Domain, Validator, Issue, Suggestion, Rating
 ├── tree.go           ← Hierarchical node tree for vote propagation
 ├── module.go         ← SDK module wiring, InitGenesis, EndBlock
-└── *_test.go         ← 419 tests (stones, lifecycle, governance, anonymity, validator, slashing)
+└── *_test.go         ← governance, escrow, issuance, lifecycle, ZKP, validator, and slashing regressions
 ```
 
 **EndBlock Processing Order:**
@@ -218,19 +213,18 @@ x/truedemocracy/
 
 ### x/dex -- Decentralized Exchange
 
-**6 message types, 68 tests**
+**7 message types, 124 recovery cases**
 
 ```
 x/dex/
 ├── keeper.go         ← CreatePool, Swap (x*y=k), AddLiquidity, RemoveLiquidity
-├── msgs.go           ← 6 message types
+├── msgs.go           ← 4 message types
 ├── msg_server.go     ← gRPC message handlers
-├── cli.go            ← 6 tx + 4 query CLI commands
-├── querier.go        ← Legacy ABCI query routes
+├── cli.go            ← 7 tx + 9 query CLI commands
 ├── query_server.go   ← gRPC query handlers
 ├── types.go          ← Pool type, fee constants (SwapFeeBps=30, BurnBps=100)
 ├── module.go         ← SDK module wiring
-└── keeper_test.go    ← 68 tests (swap, liquidity, fees, burn)
+└── *_test.go         ← custody, ownership, swap, liquidity, registry, genesis, and invariant regressions
 ```
 
 **Swap Formula:** `output = (outReserve * input * 9970) / (inReserve * 10000 + input * 9970)`
@@ -254,9 +248,9 @@ treasury/keeper/
 ### Proposal Submission Flow
 
 ```
-1. User fills form in Web Wallet (right panel)
-2. Web Wallet builds message via services/api.js
-3. Keplr signs transaction (Ed25519)
+1. User fills the maintained web-client form
+2. A typed `client-web/src/services/` boundary builds the message
+3. The approved wallet flow signs the transaction
 4. Transaction broadcast to CometBFT RPC (port 26657)
 5. CometBFT adds to mempool
 6. Validator includes in next block (~5s)
@@ -270,15 +264,15 @@ treasury/keeper/
    f. Store in KV store
 9. State committed to IAVL tree
 10. Block finalized (instant finality)
-11. Web Wallet polls/refreshes to see new proposal
+11. The maintained client refreshes the proposal
 ```
 
 ### DEX Swap Flow
 
-```
+```text
 1. User enters swap amount on DEX page
-2. Web Wallet calls swapTokens() from services/api.js
-3. Keplr signs MsgSwap transaction
+2. The maintained client builds a slippage-bounded `MsgSwapExact`
+3. The configured recovery test wallet signs the transaction
 4. Transaction broadcast and included in block
 5. x/dex msg_server processes:
    a. Validate pool exists
@@ -296,7 +290,7 @@ treasury/keeper/
 
 ```
 1. User clicks vote on an issue/suggestion
-2. Web Wallet builds MsgPlaceStoneOnIssue/Suggestion
+2. The maintained client builds MsgPlaceStoneOnIssue/Suggestion
 3. Transaction processed by x/truedemocracy:
    a. Verify sender is domain member
    b. Remove sender's previous stone (if any)
@@ -315,7 +309,7 @@ treasury/keeper/
 
 | Layer | Mechanism |
 |-------|-----------|
-| Transaction signing | secp256k1 / Ed25519 via Keplr |
+| Transaction signing | secp256k1 / Ed25519 via an approved wallet signer |
 | On-chain verification | Cosmos SDK `GetSigners()` per message |
 | Domain membership | Keeper checks `domain.Members` |
 | Admin actions | Keeper checks `domain.Admin` |
@@ -324,7 +318,7 @@ treasury/keeper/
 ### Anonymous Voting (WP S4)
 
 ```
-Master Key (Keplr wallet)
+Master Key (approved wallet signer)
     │
     ├── Domain A Key (Ed25519, unlinkable)
     ├── Domain B Key (Ed25519, unlinkable)

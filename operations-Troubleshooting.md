@@ -186,7 +186,7 @@ truerepublicd tx truedemocracy unjail \
     --chain-id truerepublic-1
 ```
 
-See [Validator Guide - Unjailing](Validator-Guide#unjailing) for details.
+See [Validator Guide - Unjailing](operations-Validator-Guide#unjailing) for details.
 
 ---
 
@@ -204,11 +204,16 @@ nano ~/.truerepublic/config/app.toml
 # Enable API:
 [api]
 enable = true
-address = "tcp://0.0.0.0:1317"
+address = "tcp://127.0.0.1:1317"
+enabled-unsafe-cors = false
 
 # Restart
 sudo systemctl restart truerepublicd
 ```
+
+Do not solve an API problem by creating a public listener. Use the
+[role-based network policy](https://github.com/NeaBouli/TrueRepublic/blob/main/docs/node-operators/configuration/network-policy.md)
+and a reviewed loopback reverse proxy.
 
 ### Error: "unauthorized"
 

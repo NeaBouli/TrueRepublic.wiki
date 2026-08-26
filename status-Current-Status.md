@@ -1,125 +1,84 @@
 # Current Status
 
-**Version:** v0.4.0 (Released March 4, 2026)
-**Phase:** v0.4.0 complete — Web Client release
-**Last Updated:** 2026-03-04
+**Version:** v0.4.0 recovery
+**Release state:** recovery foundation merged to `main`
+**Production-ready:** no
+**Project licensing:** Apache-2.0 for maintained source and documentation
 
----
+## Verified foundation
 
-## Module Status
+- Canonical `upnyx` base denomination with six decimals.
+- Exact maximum supply of 21,000,000 PNYX / 21,000,000,000,000 `upnyx`.
+- Bank-backed governance escrow, capped issuance, DEX custody, genesis
+  reconciliation, and every-block supply/custody invariants on the ordered
+  recovery stack.
+- Chain/proposal/rating-bound ZKP statement and pinned genesis verification-key
+  identity; GH-206 generates a real proof through isolated Go/WASM from exact
+  synthetic toxic-waste fixtures and proves native verifier compatibility,
+  while GH-209 binds an atomic anonymous reward to one canonical recipient
+  without changing the circuit/setup artifacts or recipient-independent
+  nullifier. Direct payout is publicly linkable; mock and transaction
+  submission remain fail-closed.
+- Persistent Cosmos/Comet lifecycle with generated-key, bank-backed PoD
+  genesis, native/Docker restart evidence, and a bounded four-validator
+  failure/restart/catch-up, partition-recovery, trusted state-sync, and
+  sanitized backup/restore, compatible binary replacement/rollback, and
+  single-signer validator-identity failover harness. Supported node operation
+  emits secret-minimized structured JSON logs through the central SDK/CometBFT
+  logger boundary and exposes a private two-source CometBFT plus
+  SDK/application metrics baseline. GH-85 adds an immutable Grafana dashboard,
+  eleven deterministically tested Prometheus rules, recovery/testnet
+  objectives, role ownership, and CI runtime query proof. GH-89 adds a strict
+  synthetic cross-node contract that verifies sentry diversity, validator
+  isolation, relationship-backed deny-by-default flows, and bounded public
+  query ingress without publishing or deploying a real operator inventory.
+  GH-93 adds a strict secret-free incident-command contract and eight synthetic
+  halt, validator, key, backup/restore, upgrade/rollback, and migration
+  rehearsals without claiming a private live operator drill.
+  GH-97 adds a bounded four-validator sustained-load contract with 96 committed
+  transactions plus resource, retention, restart, and ledger evidence without
+  claiming production sizing or multi-day soak behavior.
+  GH-101 adds a strict secret-free digest-bound deployment-evidence envelope
+  and offline verifier without claiming or performing a live deployment.
+  GH-212 adds a strict offline two-target release-evidence contract with exact
+  checksums, metadata, normalized SBOM and unsigned-provenance bindings, pinned
+  release tools/platforms and container bases, without publishing or signing
+  an artifact or claiming production rollout.
+- 2,028 recovery-verified tests: 1,683 Go, 26 Rust, and 319 maintained-client,
+  plus the separately gated GH-175/GH-178/GH-181 two-chain IBC packet/channel/compatible-restart recovery and GH-172
+  contention/replay/restart process proofs.
+- Community-governed Apache-2.0 publication is recorded on
+  [GH-219](https://github.com/NeaBouli/TrueRepublic/issues/219#issuecomment-5423337355).
+  Individual contributors retain copyright; “TrueRepublic contributors” is the
+  collective attribution. Brand assets, artwork, historical PDFs, archived
+  historical evidence, and third-party materials remain excluded unless an
+  applicable file-specific notice exists or provenance and permission are
+  documented. This changes no rollout or production-readiness value.
 
-| Module | Messages | Tests | Status |
-|--------|----------|-------|--------|
-| x/truedemocracy | 23 tx, 7 query | 419 | ZKP anonymity + CosmWasm + Bank Bridge + querier |
-| x/dex | 6 tx, 5 query | 68 | Multi-asset DEX with analytics + querier |
-| treasury/keeper | 5 equations | 31 | Implemented |
-| root (IBC) | -- | 15 | IBC stubs + integration tests |
-| Rust contracts | -- | 26 | 4 example contracts + testing utils |
-| Frontend | -- | 18 | 6 React component test suites |
-| **Total** | **29 tx, 12 query** | **577** | |
+## Recovery sequence
 
-## v0.4.0 Progress (Web Client)
+PR #9 → #15 → #16 → #17 → #18 → #19 → #22 → #23 → #24 → #27.
 
-| Week | Feature | Status | Commit |
-|------|---------|--------|--------|
-| 1 | Wallet Foundation | Complete | fe2f128 |
-| 2 | Transactions & Governance | Complete | 00d7434, 2783df3 |
-| 3 | DEX Swap | Complete | bd03ea9 |
-| 4 | ZKP Anonymous Voting | Complete | 797c815 |
-| 5 | Domain Membership | Complete | b3095c5 |
-| 6 | Advanced Governance | Complete | e1994e8 |
-| 7 | DEX Liquidity | Complete | 45847a4 |
-| 8 | Admin Dashboard | Complete | 2ef332b |
-| 9 | Network Explorer | Complete | b50b669 |
-| 10 | Final Polish | Complete | 928b697 |
+The recovery foundation and safe deployment-initialization wrapper were
+reviewed, verified, and merged to `main` in this order.
 
-## v0.3.0 Progress (Blockchain)
+## Release blockers
 
-| Week | Feature | Status | Commit | Tests Added |
-|------|---------|--------|--------|-------------|
-| 1-4 | ZKP Anonymity Layer | Complete | 2b0cd35 | +152 |
-| 5 | CosmWasm Integration | Complete | a45160f | +27 |
-| 6 | Domain-Bank Bridge | Complete | b930441 | +33 |
-| 7 | IBC Integration | Complete | 19f774a, 1f3935e | +15 |
-| 8 | Multi-Asset DEX | Complete | 63a5405, be004ff | +29 |
-| 9 | Cross-Chain Liquidity | Complete | 1f0fdda, fe1da0d | +38 |
-| 10 | UI Components | Complete | fac91f6 | +32 |
-| 11 | Developer Tooling | Complete | 815e897 | +26 |
-| 12 | Final Documentation | Complete | 49d875e | 5 docs |
+- Release qualification and independent security review.
+- Signed and published release artifacts, authenticated provenance, exact
+  tagged-candidate qualification, and staged deployment evidence; GH-212 is an
+  unsigned repository-only foundation, not completion of these gates.
+- Production-qualified Groth16 client prover, ceremony, submission path, and external circuit review.
+- Independent privacy review of the implemented recipient binding and its
+  documented direct-payout linkability.
+- IBC/consensus-breaking migration recovery, external paging drills,
+  private-live-capacity/live-topology deployment, private live rehearsal, and
+  independent live operations evidence.
+- The deprecated legacy web client was retired and removed under GH-112; the
+  former mobile prototype was retired and removed under GH-102.
 
-## Test Breakdown
-
-| Language | Tests | Packages |
-|----------|-------|----------|
-| **Go** | 533 | Root (15) + Treasury (31) + DEX (68) + TrueDemocracy (419) |
-| **Rust** | 26 | governance-dao (5) + dex-bot (6) + zkp-aggregator (5) + token-vesting (6) + testing-utils (4) |
-| **Frontend** | 18 | ZKPVotingPanel (4) + MembershipStatus (3) + NullifierStatus (3) + PoolStats (3) + SpotPrice (2) + SwapEstimate (3) |
-| **Total** | **577** | **All passing** |
-
-## DEX Status
-
-**Current:** Multi-asset DEX with asset registry, trading validation, analytics, and multi-hop routing.
-
-The DEX module implements a constant-product AMM (`x * y = k`) with:
-- 0.3% swap fee (SwapFeeBps = 30)
-- 1% PNYX burn on PNYX output (BurnBps = 100)
-- CreatePool, Swap, AddLiquidity, RemoveLiquidity operations
-- Asset registry: RegisterAsset, DeregisterAsset, UpdateAssetTradingStatus
-- Trading validation: CreatePool + Swap require registered + trading-enabled assets
-- Symbol resolution: CLI accepts symbols (BTC) or denoms (ibc/BTC)
-- Multi-hop routing and slippage protection
-- Pool analytics: volume, fees, liquidity depth
-- Default genesis includes PNYX + ATOM assets
-
-## Frontend Status
-
-| Component | Framework | Status |
-|-----------|-----------|--------|
-| **Web Client (v0.4.0)** | React 18.2 + TypeScript 5.9 + Vite 7.3 + CosmJS 0.32.4 | 20+ components, 22 routes, 7 stores, 10 services |
-| Web Wallet (legacy) | React 18 + Tailwind + Keplr | 8 ZKP + DEX components (18 tests) |
-| Mobile Wallet | React Native + Expo 51 | Implemented |
-| CLI | Cobra (truerepublicd) | 24 tx + 7 query commands |
-
-### Web Client Features (v0.4.0)
-
-| Feature | Components |
-|---------|-----------|
-| Wallet | Create/Import/Unlock, Balance display, Send PNYX |
-| Governance | Domain browser, Issue list, Suggestion list, Create suggestion, Place stones |
-| DEX | Swap interface, Pool list, Add/Remove liquidity, LP positions |
-| ZKP | Identity management, Mock proof generation, Anonymous voting |
-| Membership | Invite handler, Onboarding flow |
-| Admin | Domain stats, Member management, Invite generation |
-| Network | Network overview, Validator list, Recent blocks, IBC channels |
-| Common | Mobile nav, Error boundary, Toast notifications, Skeletons |
-
-## Infrastructure Status
-
-| Component | Status |
-|-----------|--------|
-| CI/CD (GitHub Actions) | 5 workflows active (CGO_ENABLED=1 for wasmvm) |
-| Docker support | Dockerfile available |
-| Security scanning | cargo audit + govulncheck in CI |
-| Documentation (Wiki) | 30 pages (all complete) |
-
-## Dependencies
-
-| Component | Version |
-|-----------|---------|
-| Cosmos SDK | v0.50.14 |
-| CometBFT | v0.38.21 |
-| ibc-go | v8.4.0 |
-| wasmd | v0.53.3 |
-| cosmwasm-std | 3.x |
-| Go | 1.24 (CI: 1.24.13) |
-| Rust | stable |
-
----
-
-**Related:**
-- [Roadmap](status-Roadmap) -- Future plans
-- [Feature Matrix](status-Feature-Matrix) -- Feature completion
-- [Known Bugs](status-Known-Bugs) -- Open issues
-- [Module Deep-Dive](develop-Module-Deep-Dive) -- Implementation details
-
-[Back to Home](Home)
+See the completed recovery foundation in
+[Issue #4](https://github.com/NeaBouli/TrueRepublic/issues/4), the active
+[rollout tracker #29](https://github.com/NeaBouli/TrueRepublic/issues/29),
+[`BRIDGE.md`](https://github.com/NeaBouli/TrueRepublic/blob/main/BRIDGE.md),
+and [`docs/status.json`](https://github.com/NeaBouli/TrueRepublic/blob/main/docs/status.json).

@@ -2,6 +2,9 @@
 
 Step-by-step guides to get started with TrueRepublic.
 
+> Recovery is active. There is no approved production/mainnet client or fund
+> flow. Use only local or explicitly approved test environments.
+
 ## Choose Your Path
 
 ### I want to use TrueRepublic
@@ -23,16 +26,14 @@ Step-by-step guides to get started with TrueRepublic.
 **Time:** 5 minutes
 **Requirements:** Chrome/Firefox/Brave browser
 
-### Step 1: Install Keplr Wallet (2 min)
+### Step 1: Open the maintained client (2 min)
 
-1. Visit https://www.keplr.app/
-2. Click "Install Keplr"
-3. Add to browser
-4. Click Keplr icon in toolbar
-5. Choose "Create new wallet"
-6. **CRITICAL:** Write down 24-word seed phrase
-7. Store seed phrase securely (paper, safe)
-8. Never share seed phrase with anyone
+1. Follow the [canonical Docker setup](https://github.com/NeaBouli/TrueRepublic/blob/main/docs/node-operators/installation/docker-setup.md)
+   and run `make docker-build` followed by `make docker-up`.
+2. Open the loopback-only maintained client at `http://localhost:3001`.
+3. Create or import a test-only local wallet.
+4. Never enter a real mnemonic while recovery status remains active.
+5. Keep any test mnemonic isolated from real funds and production accounts.
 
 **Seed Phrase Example:**
 ```
@@ -51,25 +52,20 @@ word19 word20 word21 word22 word23 word24
 3. Type: `/faucet <your-address>`
 4. Receive 10,000 PNYX
 
-**Mainnet:**
-
-1. Buy on exchange
-2. Withdraw to your Keplr address
+There is no approved mainnet or real-funds flow during recovery.
 
 ### Step 3: Connect to TrueRepublic (1 min)
 
-1. Visit https://truerepublic.app
-2. Click "Connect Keplr Wallet"
-3. Keplr popup appears
-4. Click "Approve"
-5. See your balance in top-right
+1. Confirm that the configured local/test node is reachable.
+2. Open the local test wallet in the maintained client.
+3. Confirm the test address and balance.
 
 **Done! You're ready to participate.**
 
 **Next Steps:**
 - [User Manuals](users-User-Manuals) -- Learn how to use features
-- [Governance Tutorial](/docs/user-manual/governance-tutorial.md) -- Join domains and vote
-- [DEX Guide](/docs/user-manual/dex-trading-guide.md) -- Trade tokens
+- [Governance Tutorial](https://github.com/NeaBouli/TrueRepublic/blob/main/docs/user-manual/governance-tutorial.md) -- Join domains and vote
+- [DEX Guide](https://github.com/NeaBouli/TrueRepublic/blob/main/docs/user-manual/dex-trading-guide.md) -- Trade tokens
 
 ---
 
@@ -189,7 +185,7 @@ curl localhost:26657/status | jq .result.sync_info.catching_up
 
 # 2. Have sufficient PNYX
 truerepublicd query bank balances <your-address>
-# Should show: 100000+ pnyx
+# Should show: 100000+ upnyx
 
 # 3. Member of a domain
 truerepublicd query truedemocracy domains
@@ -264,38 +260,19 @@ truerepublicd query slashing signing-info <validator-consensus-address>
 
 ### Step 7: Configure Monitoring Alerts (10 min)
 
-Edit `monitoring/prometheus.yml`:
+Use the repository-owned `monitoring/prometheus-alerts.yml`; do not create a
+second local rule file or copy legacy `tendermint_*` examples. The shipped
+rules use the verified `cometbft_*` and `truerepublic_*` families and include
+deterministic Promtool tests.
 
-```yaml
-alerting:
-  alertmanagers:
-    - static_configs:
-        - targets:
-          - localhost:9093
+Review the [supported monitoring guide](operations-Monitoring) and map each
+role label to a primary and secondary operator. The repository intentionally
+does not configure an external Alertmanager destination. External paging must
+remain off until a separately approved end-to-end delivery and
+acknowledgement drill passes.
 
-rule_files:
-  - "alerts.yml"
-```
-
-Create `monitoring/alerts.yml`:
-
-```yaml
-groups:
-  - name: validator_alerts
-    rules:
-      - alert: ValidatorDown
-        expr: up{job="validator"} == 0
-        for: 5m
-        annotations:
-          summary: "Validator is down"
-
-      - alert: MissedBlocks
-        expr: increase(tendermint_consensus_validators_missed_blocks[1h]) > 10
-        annotations:
-          summary: "Validator missing blocks"
-```
-
-**Done! You're a validator.**
+**The local recovery/testnet monitoring profile is now configured.** This does
+not by itself qualify a production validator or authorize real funds.
 
 **Next Steps:**
 - [Validator Guide](operations-Validator-Guide) -- Daily maintenance
@@ -307,7 +284,7 @@ groups:
 
 **Time:** 45 minutes
 **Requirements:**
-- Go 1.23+
+- Go 1.26.6
 - Node.js 18+
 - Git
 
@@ -317,10 +294,10 @@ groups:
 
 ```bash
 # Download Go
-wget https://go.dev/dl/go1.23.0.linux-amd64.tar.gz
+wget https://go.dev/dl/go1.26.6.linux-amd64.tar.gz
 
 # Extract
-sudo tar -C /usr/local -xzf go1.23.0.linux-amd64.tar.gz
+sudo tar -C /usr/local -xzf go1.26.6.linux-amd64.tar.gz
 
 # Add to PATH
 echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.bashrc
@@ -370,28 +347,31 @@ make build
 ### Step 4: Build Frontend (10 min)
 
 ```bash
-# Web wallet
-cd web-wallet
-npm install
+# Maintained web client
+cd client-web
+npm ci
+npm run lint
+npm test
 npm run build
 
-# Mobile wallet (optional)
-cd ../mobile-wallet
-npm install
+# No native mobile build target exists; the former prototype was retired under GH-102.
 ```
 
 ### Step 5: Run Local Testnet (5 min)
 
 ```bash
 # Initialize local testnet
-./scripts/init-node.sh
+BINARY=./build/truerepublicd ./scripts/init-node.sh
 
 # Start node
-./scripts/start-node.sh
+BINARY=./build/truerepublicd ./scripts/start-node.sh
 
 # In another terminal, check status
 curl localhost:26657/status
 ```
+
+The initializer delegates only to the generated-key, bank-backed PoD bootstrap.
+TrueRepublic does not use `x/staking` gentx or collect-gentxs commands.
 
 ### Step 6: Run Tests
 
@@ -400,11 +380,13 @@ curl localhost:26657/status
 make test
 
 # Frontend tests
-cd web-wallet
-npm test
+cd client-web
+npm ci
+npm test -- --run
+cd ..
 
 # Test coverage
-go test ./... -cover
+./scripts/go-packages.sh go test -cover
 ```
 
 **Done! Development environment ready.**
@@ -419,13 +401,13 @@ go test ./... -cover
 
 ## Troubleshooting
 
-### Keplr won't connect
+### Local test wallet will not open
 
 **Solution:**
-1. Refresh page
-2. Unlock Keplr
-3. Clear browser cache
-4. Try different browser
+1. Confirm the test-wallet password.
+2. Confirm that the browser profile still contains the encrypted wallet entry.
+3. Re-import only the isolated test mnemonic when necessary.
+4. Record the browser error before clearing storage.
 
 ### Node won't sync
 
@@ -469,7 +451,7 @@ make build
 
 # If still fails, check Go version:
 go version
-# Should be 1.23 or higher
+# Should be 1.26.6
 ```
 
 ## Getting Help

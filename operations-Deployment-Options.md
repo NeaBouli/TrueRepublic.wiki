@@ -77,46 +77,44 @@ services:
     container_name: truerepublic-node
     restart: unless-stopped
     ports:
-      - "26656:26656"  # P2P
-      - "26657:26657"  # RPC
-      - "1317:1317"    # REST
-      - "9090:9090"    # gRPC
+      - "127.0.0.1:26656:26656"  # local-development P2P
+      - "127.0.0.1:9091:9090"    # Prometheus through the shared namespace
     volumes:
       - ./data:/root/.truerepublic
       - ./config:/config
     environment:
       - MONIKER=${MONIKER}
       - CHAIN_ID=${CHAIN_ID}
-    command: start
+    command:
+      - start
+      - --rpc.laddr=tcp://127.0.0.1:26657
+      - --grpc.enable=false
+      - --api.enable=false
     networks:
       - truerepublic-net
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.13.1@sha256:3c42b892cf723fa54d2f262c37a0e1f80aa8c8ddb1da7b9b0df9455a35a7f893
     container_name: prometheus
     restart: unless-stopped
-    ports:
-      - "9091:9090"
     volumes:
-      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus-alerts.yml:/etc/prometheus/prometheus-alerts.yml:ro
       - prometheus-data:/prometheus
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-    networks:
-      - truerepublic-net
+    network_mode: "service:truerepublic-node"
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.1.1@sha256:7cb8c64c4d57a57e734073f3cc94620adb24a0acb929bd80ba9f14017e3a975b
     container_name: grafana
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
-      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
       - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:?set GRAFANA_PASSWORD}
       - GF_USERS_ALLOW_SIGN_UP=false
     networks:
       - truerepublic-net
@@ -218,7 +216,8 @@ data:
   config.toml: |
     # CometBFT configuration
     [p2p]
-    external_address = "tcp://0.0.0.0:26656"
+    laddr = "tcp://PUBLIC_ROLE_INTERFACE:26656"
+    external_address = "tcp://PUBLIC_ROLE_ADDRESS:26656"
     max_num_inbound_peers = 40
     max_num_outbound_peers = 10
 
@@ -226,18 +225,25 @@ data:
     timeout_commit = "5s"
 
     [rpc]
-    laddr = "tcp://0.0.0.0:26657"
+    laddr = "tcp://127.0.0.1:26657"
+    unsafe = false
 
   app.toml: |
     # Application configuration
     [api]
     enable = true
-    address = "tcp://0.0.0.0:1317"
+    address = "tcp://127.0.0.1:1317"
+    enabled-unsafe-cors = false
 
     [grpc]
     enable = true
-    address = "0.0.0.0:9090"
+    address = "127.0.0.1:9090"
 ```
+
+These loopback listeners require a reviewed same-pod proxy sidecar. Validate
+the rendered node home against the
+[role-based network policy](https://github.com/NeaBouli/TrueRepublic/blob/main/docs/node-operators/configuration/network-policy.md);
+never publish the upstream ports directly.
 
 **StatefulSet:**
 
@@ -283,15 +289,23 @@ spec:
             cpu: 4
             memory: 8Gi
         livenessProbe:
-          httpGet:
-            path: /health
-            port: 26657
+          exec:
+            command:
+            - /usr/local/bin/truerepublicd
+            - healthcheck
+            - live
+            - --timeout
+            - 2s
           initialDelaySeconds: 60
           periodSeconds: 30
         readinessProbe:
-          httpGet:
-            path: /health
-            port: 26657
+          exec:
+            command:
+            - /usr/local/bin/truerepublicd
+            - healthcheck
+            - ready
+            - --timeout
+            - 2s
           initialDelaySeconds: 30
           periodSeconds: 10
       volumes:

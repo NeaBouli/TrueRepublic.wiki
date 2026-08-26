@@ -8,17 +8,17 @@ Complete directory structure, file organization, and development conventions.
 TrueRepublic/
 │
 ├── app.go                          # Cosmos SDK application wiring (TrueRepublicApp)
-├── go.mod / go.sum                 # Go module: SDK v0.50.13, CometBFT v0.38.21
+├── go.mod / go.sum                 # Go module: SDK v0.50.15, CometBFT v0.38.26
 ├── Makefile                        # Build: build, install, test, lint, docker-*
-├── Dockerfile                      # Multi-stage: golang:1.23-alpine → alpine:3.19
-├── docker-compose.yml              # Full stack: node, web-wallet, nginx, prometheus, grafana
+├── Dockerfile                      # Multi-stage: Go 1.26.6 Bookworm → non-root Debian Bookworm slim
+├── docker-compose.yml              # Full stack: node, client-web, nginx, prometheus, grafana
 ├── .env.example                    # Environment template
 ├── README.md                       # Project overview + feature matrix
 ├── INSTALLATION.md                 # Quick install guide
 ├── SECURITY.md                     # Security policy
 │
 ├── x/                              # Custom Cosmos SDK modules
-│   ├── truedemocracy/              # Core governance (13 msg types, 116 tests)
+│   ├── truedemocracy/              # Core governance (23 msg types, 533 recovery cases)
 │   │   ├── keeper.go               #   Domain CRUD, proposals, anonymous ratings
 │   │   ├── anonymity.go            #   Permission register, domain key pairs (WP S4)
 │   │   ├── stones.go               #   VoteToEarn, stone voting, list sorting (WP S3.1)
@@ -29,8 +29,7 @@ TrueRepublic/
 │   │   ├── types.go                #   Domain, Validator, Issue, Suggestion, Rating types
 │   │   ├── msgs.go                 #   13 SDK message types with validation
 │   │   ├── msg_server.go           #   gRPC message handlers (all 13)
-│   │   ├── cli.go                  #   13 tx + 4 query CLI commands
-│   │   ├── querier.go              #   Legacy ABCI query routes
+│   │   ├── cli.go                  #   24 tx + 7 query CLI commands
 │   │   ├── query_server.go         #   gRPC query handlers
 │   │   ├── tree.go                 #   Hierarchical node tree for vote propagation
 │   │   ├── module.go               #   SDK module wiring, InitGenesis, EndBlock
@@ -41,13 +40,12 @@ TrueRepublic/
 │   │   ├── validator_test.go       #   26 validator/PoD/transfer limit tests
 │   │   └── slashing_test.go        #   6 slashing tests
 │   │
-│   └── dex/                        # DEX module (4 msg types, 24 tests)
+│   └── dex/                        # DEX module (7 msg types, 138 recovery cases)
 │       ├── keeper.go               #   CreatePool, Swap (x*y=k), Add/RemoveLiquidity
 │       ├── types.go                #   Pool type, SwapFeeBps=30, BurnBps=100
 │       ├── msgs.go                 #   4 SDK message types
 │       ├── msg_server.go           #   gRPC message handlers
-│       ├── cli.go                  #   4 tx + 2 query CLI commands
-│       ├── querier.go              #   Legacy ABCI query routes
+│       ├── cli.go                  #   7 tx + 9 query CLI commands
 │       ├── query_server.go         #   gRPC query handlers
 │       ├── module.go               #   SDK module wiring
 │       └── keeper_test.go          #   24 DEX tests (swap, liquidity, fees, burn)
@@ -55,50 +53,20 @@ TrueRepublic/
 ├── treasury/                       # Tokenomics
 │   └── keeper/
 │       ├── rewards.go              #   Whitepaper equations 1-5
-│       └── rewards_test.go         #   31 equation validation tests
+│       └── rewards_test.go         #   36 equation validation tests
 │
 ├── contracts/                      # CosmWasm smart contracts (Rust)
 │   └── src/
 │       ├── governance.rs           #   On-chain proposals, systemic consensing
 │       └── treasury.rs             #   Deposit/withdraw treasury operations
 │
-├── web-wallet/                     # React frontend
-│   ├── public/
-│   │   ├── index.html              #   SPA entry point
-│   │   └── logo.svg                #   TrueRepublic logo
-│   ├── src/
-│   │   ├── index.js                #   Entry point, React Router setup
-│   │   ├── index.css               #   Tailwind directives + globals
-│   │   ├── App.js                  #   Main governance layout (ThreeColumnLayout)
-│   │   ├── components/
-│   │   │   ├── ThreeColumnLayout.js  # Responsive 3-column layout
-│   │   │   ├── Header.js             # Navigation + wallet connection
-│   │   │   ├── DomainList.js          # Left sidebar: domain list
-│   │   │   ├── ProposalFeed.js        # Center: issues + suggestions + voting
-│   │   │   └── DomainInfo.js          # Right sidebar: stats + proposal form
-│   │   ├── pages/
-│   │   │   ├── Wallet.js             # Send/receive PNYX
-│   │   │   ├── Dex.js                # Token swaps + pool view
-│   │   │   └── Governance.js         # Redirect to / (governance is home)
-│   │   ├── hooks/
-│   │   │   └── useWallet.js           # Keplr connection, balance, account changes
-│   │   └── services/
-│   │       └── api.js                 # Chain config, API functions, message builders
-│   ├── config-overrides.js         #   Webpack Node.js polyfills for CosmJS
-│   ├── tailwind.config.js          #   Custom republic + dark color palettes
-│   ├── postcss.config.js           #   Tailwind + Autoprefixer
-│   ├── package.json                #   Dependencies and scripts
-│   ├── Dockerfile                  #   Multi-stage React build → nginx
-│   └── nginx.conf                  #   SPA fallback routing
-│
-├── mobile-wallet/                  # React Native / Expo
-│   ├── src/
-│   │   └── screens/
-│   │       ├── WalletScreen.js     #   Balance + send
-│   │       ├── GovernanceScreen.js #   Domains + voting
-│   │       └── DexScreen.js        #   Token swaps
-│   ├── app.json                    #   Expo configuration
-│   └── package.json                #   Dependencies
+├── client-web/                     # Maintained React/TypeScript/Vite client
+│   ├── src/components/             # Wallet, governance, DEX, ZKP and network UI
+│   ├── src/services/               # Typed chain query and transaction boundaries
+│   ├── src/config/chains.ts        # Canonical chain metadata
+│   ├── package.json                # Lockfile-driven lint/test/build scripts
+│   ├── Dockerfile                 # Production build served by nginx
+│   └── nginx.conf                  # SPA fallback and security headers
 │
 ├── scripts/                        # Operational scripts
 │   ├── init-node.sh                #   Initialize node (~/.truerepublic)
@@ -132,8 +100,7 @@ TrueRepublic/
     └── workflows/
         ├── go-ci.yml               #   Go build + test
         ├── rust-ci.yml             #   Rust/CosmWasm build
-        ├── react-ci.yml            #   Web wallet build
-        └── react-native-ci.yml     #   Mobile wallet build
+        └── react-ci.yml            #   Maintained web-client checks
 ```
 
 ---
@@ -163,13 +130,12 @@ TrueRepublic/
 | Tokenomics equations | `treasury/keeper/rewards.go` |
 | CLI commands (governance) | `x/truedemocracy/cli.go` |
 | CLI commands (DEX) | `x/dex/cli.go` |
-| ABCI query routes | `x/truedemocracy/querier.go`, `x/dex/querier.go` |
-| Web wallet API layer | `web-wallet/src/services/api.js` |
-| Keplr wallet hook | `web-wallet/src/hooks/useWallet.js` |
-| Governance UI | `web-wallet/src/components/ProposalFeed.js` |
-| Domain list UI | `web-wallet/src/components/DomainList.js` |
-| 3-column layout | `web-wallet/src/components/ThreeColumnLayout.js` |
-| Chain configuration | `web-wallet/src/services/api.js` → `chainConfig` |
+| Custom-module query services | `x/truedemocracy/query_server.go`, `x/dex/query_server.go` |
+| Web-client services | `client-web/src/services/` |
+| Wallet state | `client-web/src/stores/walletStore.ts` |
+| Governance UI | `client-web/src/components/governance/` |
+| DEX UI | `client-web/src/components/dex/` |
+| Chain configuration | `client-web/src/config/chains.ts` |
 | Docker configuration | `docker-compose.yml` |
 | CI/CD pipelines | `.github/workflows/*.yml` |
 | Monitoring config | `monitoring/prometheus.yml` |
@@ -192,7 +158,6 @@ types.go            # Data structures
 msgs.go             # SDK message types
 msg_server.go       # gRPC message handlers
 cli.go              # CLI commands
-querier.go          # ABCI query routes
 query_server.go     # gRPC query handlers
 module.go           # Module registration + EndBlock
 *_test.go           # Tests (co-located with source)
@@ -270,9 +235,9 @@ import { fetchDomains, submitProposal } from "../services/api";
 
 **Step 3: Frontend**
 ```
-→ web-wallet/src/services/api.js  Add editProposal() function
-→ web-wallet/src/components/      Add UI for editing
-→ Run: cd web-wallet && npm run build
+→ client-web/src/services/        Add the typed transaction boundary
+→ client-web/src/components/      Add UI with focused tests
+→ Run: cd client-web && npm ci && npm run lint && npm test && npm run build
 ```
 
 **Step 4: Documentation**
@@ -287,8 +252,8 @@ import { fetchDomains, submitProposal } from "../services/api";
 1. git checkout -b feature/edit-proposal
 2. Implement backend (msgs → handler → keeper → CLI)
 3. Write tests (go test ./x/truedemocracy/... -v)
-4. Implement frontend (api.js → component)
-5. Build (make build && cd web-wallet && npm run build)
+4. Implement frontend (typed service → component)
+5. Build (make build && cd client-web && npm ci && npm run build)
 6. Full test (make test)
 7. git add . && git commit -m "Add edit proposal feature"
 8. git push origin feature/edit-proposal
@@ -305,20 +270,21 @@ import { fetchDomains, submitProposal } from "../services/api";
 |--------|---------|-------------|
 | `build` | `go build -o build/truerepublicd .` | Build binary |
 | `install` | `go install .` | Install to $GOPATH/bin |
-| `test` | `go test ./... -race -cover` | Run all tests |
-| `lint` | `go vet ./... && staticcheck ./...` | Static analysis |
+| `test` | `./scripts/go-packages.sh go test -race -cover` | Run all tests |
+| `lint` | `./scripts/go-packages.sh go vet && ./scripts/go-packages.sh staticcheck` | Static analysis |
 | `clean` | `rm -rf build/` | Clean build artifacts |
 | `docker-build` | `docker compose build` | Build Docker images |
 | `docker-up` | `docker compose up -d` | Start full stack |
 | `docker-down` | `docker compose down` | Stop full stack |
 
-### Web Wallet Scripts
+### Maintained Web Client Scripts
 
 | Script | Command | Description |
 |--------|---------|-------------|
-| `start` | `react-app-rewired start` | Dev server (port 3000) |
-| `build` | `react-app-rewired build` | Production build |
-| `test` | `react-app-rewired test` | Run Jest tests |
+| `dev` | `vite` | Dev server (port 3001) |
+| `build` | `tsc -b && vite build` | Production build |
+| `test` | audit policy tests + `vitest` | Run maintained-client tests |
+| `lint` | `eslint .` | Static checks |
 
 ---
 

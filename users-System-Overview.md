@@ -160,7 +160,7 @@ Stones affect ranking in lists.
 
 **Solution:** Dual-key system
 ```
-Master Key (Keplr wallet)
+Master Key (configured test-wallet signer)
     ↓
 Domain A Key (unlinkable)
 Domain B Key (unlinkable)
@@ -181,8 +181,8 @@ Domain C Key (unlinkable)
 - Earn VoteToEarn rewards
 
 **Tools:**
-- Web wallet (browser)
-- Mobile wallet (iOS/Android)
+- Maintained `client-web` browser client
+- Native mobile client (planned replacement; former prototype retired under GH-102)
 
 ### Node Operators
 
@@ -236,8 +236,8 @@ Domain C Key (unlinkable)
 
 **Frontend:**
 - Web: React + Tailwind CSS
-- Mobile: React Native
-- Wallet: Keplr integration
+- Mobile: no supported native client; replacement architecture pending review
+- Wallet: local encrypted test-wallet flow; production signer review remains open
 
 **Infrastructure:**
 - Docker (deployment)
@@ -298,5 +298,5 @@ Domain C Key (unlinkable)
 
 - [How It Works](users-How-It-Works) -- Detailed mechanics
 - [User Manuals](users-User-Manuals) -- Complete guides
-- [Frontend Guide](users-Frontend-Guide) -- Web/mobile wallets
+- [Frontend Guide](users-Frontend-Guide) -- Maintained web client
 - [FAQ](users-FAQ) -- Common questions
